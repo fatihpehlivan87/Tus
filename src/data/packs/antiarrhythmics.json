@@ -520,10 +520,10 @@
       "coreRule": "Yalnızca non-dihidropiridinler (Verapamil, Diltiazem) kalbi yavaşlatıp antiaritmik etki gösterir; damar seçici '-dipin'ler antiaritmik değildir!",
       "memoryAnchor": "AV Geçidinde 2 Kalsiyum Kilidi ('-dipin'ler kapı dışında!): Ağır Demir Kilit + Bağırsak Düğümü (Verapamil) ve Terazi DİLİ (Diltiazem — kalp/damar dengesi).",
       "groupMemoryScene": {
-        "title": "Sınıf 4 Kalsiyum AV Kapısında: \"Vermem!\" -pamil Kilidi & Dili Titiz Zemin Terazisi",
-        "story": "Sınıf 4 Kalsiyum AV Kapısında '-dipin'ler dışarıda; 'VERMEM!' diyen '-pamil' kilidi ve DİLİ TİTİZ ZEMİN terazisi bekler! (PR↑, kalp hızı↓; WPW ve HFrEF'de YASAK!)",
+        "title": "Sınıf 4 Kalsiyum AV Kapısı: Veranda'daki \"Vermem!\" -pamil Kilidi & Dili Titiz Zemin Terazisi",
+        "story": "Sınıf 4 Kalsiyum AV Kapısında '-dipin'ler dışarıda; VERANDA'daki 'VERMEM!' -pamil kilidi ve DİLİ TİTİZ ZEMİN terazisi bekler! (PR↑, kalp hızı↓; WPW ve HFrEF'de YASAK!)",
         "memberCues": [
-          "'VERMEM!' diyen -pamil kilidi → Verapamil (en güçlü AV blok/negatif inotropi + şiddetli kabızlık + hiperprolaktinemi + Digoksin↑)",
+          "VERANDA'daki 'VERMEM!' -pamil kilidi → Verapamil (en güçlü AV/inotropi freni + şiddetli kabızlık + hiperprolaktinemi + Digoksin↑)",
           "DİLİ TİTİZ ZEMİN terazisi → Diltiazem (kalp-damar dengesi, acil IV AF hız kontrolü, daha hafif kabızlık; WPW & HFrEF yine yasak!)"
         ]
       },
@@ -544,12 +544,12 @@
       ],
       "holisticMemory": {
         "groupAnchor": "Sınıf IV = 4. İstasyon Kalsiyum AV Kapısı — Sadece 2 Non-DHP bekçi (\"-dipin\"ler damar seçicidir, antiaritmik DEĞİL!).",
-        "shortStory": "Sınıf 4 Kalsiyum AV Kapısında '-dipin'ler dışarıda; 'VERMEM!' diyen '-pamil' kilidi ve DİLİ TİTİZ ZEMİN terazisi bekler!",
+        "shortStory": "Sınıf 4 Kalsiyum AV Kapısında '-dipin'ler dışarıda; VERANDA'daki 'VERMEM!' -pamil kilidi ve DİLİ TİTİZ ZEMİN terazisi bekler!",
         "alternativeStory": "Klinik Karşıtlık: Verapamil (-pamil) = Ağır Kalp Kilidi + Bağırsak Düğümü (şiddetli kabızlık); Diltiazem = Terazi Dili (Verapamil–Nifedipin ortası, acil IV AF hız kontrolü).",
         "wordMappings": [
           {
-            "storyPhrase": "'VERMEM!' diyen -pamil kilidi",
-            "phoneticBridge": "Ver(mem) + -pamil (resmi WHO INN kökü)",
+            "storyPhrase": "VERANDA'daki 'VERMEM!' -pamil kilidi",
+            "phoneticBridge": "Vera(nda / 'Vermem!') + -pamil (resmi WHO INN kökü)",
             "drugId": "verapamil",
             "drugName": "Verapamil",
             "uniqueMechanismCue": "Fenilalkilamin grubu; kardiyak AV düğüm, miyokard ve GİS düz kas L-tipi Ca²⁺ kanallarında en güçlü blokaj + P-gp inhibisyonu.",
@@ -593,13 +593,13 @@
       "coreRule": "Klasik Vaughan Williams I–IV sınıflarında yer almayan ancak TUS acil aritmi ve bradiaritmi sorularının vazgeçilmez 4 özel ajanıdır.",
       "memoryAnchor": "Acil Kontrol Masasındaki 4 Buton: <10 sn PSVT Reset Butonu (Adenozin), Sarı-Yeşil Yüksükotu Pompası (Digoksin), Burgu Söndürücü (MgSO₄), Vagus Makası (Atropin).",
       "groupMemoryScene": {
-        "title": "Sınıf Dışı Acil Masası: Adenin \"NO!\" Zinciri, Dijital Oklu Pompa, Magnezyum Söndürücü, Atropa Pimi",
-        "story": "Sınıf Dışı Acil Masasında 4 özel araç: ADENİN 'NO!' ZİNCİRİ, DİJİTAL OKLU pompa, MAGNEZYUM burgu söndürücüsü ve kalbi 'AT!' diye PİMLEYEN Atropa!",
+        "title": "Sınıf Dışı Acil Masası (Ortak Mekanizma Yok): 4 Bağımsız Acil Aracı",
+        "story": "Sınıf Dışı Acil Masasında 4 bağımsız araç: ADENİN 'NO!' ZİNCİRİ, DİJİTAL OK SİNYALLİ pompa, MAGNEZYUM SÜLFAT burgu söndürücüsü ve ATROPA'nın kalbi 'AT!' diye PİMLEYEN makası!",
         "memberCues": [
           "ADENİN 'NO!' ZİNCİRİ → Adenozin (<10 sn PSVT reset, A₁→K⁺↑, Kahve/Teofilin bloke eder, Dipiridamol artırır)",
-          "DİJİTAL OKLU pompa → Digoksin (Na⁺/K⁺-ATPaz kilitlenir → Ca²⁺↑ & vagus↑; ksantopsi; Fab antidotu)",
-          "MAGNEZYUM burgu söndürücüsü → Magnezyum Sülfat (TdP ilk tercih, EAD baskılar, ilk bulgu DTR kaybı, antidot Ca glukonat)",
-          "Kalbi 'AT!' diye PİMLEYEN Atropa → Atropin (M₂ vagus makası; sinüs bradikardisi/Mobitz I etkili, Mobitz II/3° etkisiz)"
+          "DİJİTAL OK SİNYALLİ pompa → Digoksin (Na⁺/K⁺-ATPaz kilitlenir → Ca²⁺↑ & vagus↑; sarı-yeşil sinyal = ksantopsi; Fab antidotu)",
+          "MAGNEZYUM SÜLFAT burgu söndürücüsü → Magnezyum Sülfat (TdP ilk tercih, EAD baskılar, ilk bulgu DTR kaybı, antidot Ca glukonat)",
+          "ATROPA'nın kalbi 'AT!' diye PİMLEYEN makası → Atropin (M₂ vagus makası; sinüs bradikardisi/Mobitz I etkili, Mobitz II/3° etkisiz)"
         ]
       },
       "accent": "slate",
@@ -614,7 +614,7 @@
       ],
       "holisticMemory": {
         "groupAnchor": "Sınıf Dışı (5. Acil Kontrol Odası) = Klasik Vaughan Williams I–IV’e sığmayan 4 özgün acil ritim aracı!",
-        "shortStory": "Sınıf Dışı Acil Masasında 4 özel araç: ADENİN 'NO!' ZİNCİRİ, DİJİTAL OKLU pompa, MAGNEZYUM burgu söndürücüsü ve kalbi 'AT!' diye PİMLEYEN Atropa!",
+        "shortStory": "Sınıf Dışı Acil Masasında 4 bağımsız araç: ADENİN 'NO!' ZİNCİRİ, DİJİTAL OK SİNYALLİ pompa, MAGNEZYUM SÜLFAT burgu söndürücüsü ve ATROPA'nın kalbi 'AT!' diye PİMLEYEN makası!",
         "alternativeStory": "Acil Senaryo Sırası: Dar PSVT (<10 sn) → Adenozin | KKY+AF hız kontrolü → Digoksin | Torsades (burgu VT) → MgSO₄ | Semptomatik Bradikardi → Atropin.",
         "wordMappings": [
           {
@@ -626,15 +626,15 @@
             "signatureSideEffect": "Saniyeler süren flushing, göğüs sıkışması, bronkospazm, kısa asistoli; Teofilin/Kafein antagonize eder, Dipiridamol artırır; WPW’li AF’de yasak!"
           },
           {
-            "storyPhrase": "DİJİTAL OKLU pompa",
-            "phoneticBridge": "Dig(italis) + ok + sin",
+            "storyPhrase": "DİJİTAL OK SİNYALLİ pompa",
+            "phoneticBridge": "Dig(italis) + ok + sin(yal)",
             "drugId": "digoxin",
             "drugName": "Digoksin",
             "uniqueMechanismCue": "Na⁺/K⁺-ATPaz pompasını (3 Na⁺ dışarı, 2 K⁺ içeri) bloke eder → Na⁺ᵢ↑ → NCX yavaşlar → Ca²⁺ᵢ↑ (pozitif inotropi) + santral vagal tonus↑ (AV PR↑).",
             "signatureSideEffect": "Ksantopsi (sarı-yeşil), bulantı, bidireksiyonel VT, akutta HİPERKALEMİ (K⁺ içeri giremez) / kronikte HİPOKALEMİ duyarlılığı; çanak ST=etki; antidot Fab!"
           },
           {
-            "storyPhrase": "MAGNEZYUM burgu söndürücüsü",
+            "storyPhrase": "MAGNEZYUM SÜLFAT burgu söndürücüsü",
             "phoneticBridge": "Magnezyum Sülfat (MgSO₄)",
             "drugId": "magnesium-sulfate",
             "drugName": "Magnezyum Sülfat",
@@ -642,8 +642,8 @@
             "signatureSideEffect": "Serum Mg normal olsa bile TdP ilk tercihi! Toksisite sırası: DTR kaybı (ilk bulgu!) → solunum depresyonu → arrest (Antidot: IV Ca glukonat)."
           },
           {
-            "storyPhrase": "kalbi 'AT!' diye PİMLEYEN Atropa",
-            "phoneticBridge": "At + ro(pa) + pin(pim)",
+            "storyPhrase": "ATROPA'nın kalbi 'AT!' diye PİMLEYEN makası",
+            "phoneticBridge": "At('AT!') + ro(Atropa) + pin(pim)",
             "drugId": "atropine",
             "drugName": "Atropin",
             "uniqueMechanismCue": "Kompetitif M₂ muskarinik reseptör antagonisti → SA ve AV düğüm üzerindeki vagal freni keser (klasik antiaritmik değil, bradiaritmi ajanıdır!).",
@@ -675,8 +675,8 @@
       "mechanismMemory": {
         "physiologyTemplate": "mixed",
         "templateLabel": "Karma Fizyoloji Şablonu (SA/AV Nodal + Miyokard Pompası + Ventriküler EAD)",
-        "metaphorTitle": "4 Ayrı Acil Anahtar (Tek Ortak Kanal Yok)",
-        "metaphorStory": "Vaughan Williams’ın 4 şalter odasının yetmediği anlarda Acil Kontrol Odası açılır: Adenozin A₁ ile AV’yi anlık dondurur, Digoksin Na⁺/K⁺ pompasını kilitleyip vagusu açar, MgSO₄ burgu kıvılcımlarını (EAD) söndürür, Atropin vagus frenini kesip kalbi hızlandırır.",
+        "metaphorTitle": "Ortak Farmakolojik Mekanizma YOK — 4 Bağımsız Acil Anahtarı",
+        "metaphorStory": "Bu 4 ajan yapay bir ortak mekanizma altında toplanmaz! Her biri kalpte tamamen ayrı bir hedefe (A₁ reseptörü, Na⁺/K⁺-ATPaz pompası, membran/EAD stabilizasyonu ve M₂ muskarinik reseptörü) etki eden bağımsız acil aracıdır.",
         "channelOrReceptor": "Adenozin: A₁ (Gi) | Digoksin: Na⁺/K⁺-ATPaz & vagal M₂ | MgSO₄: membran/Ca²⁺/EAD | Atropin: M₂ muskarinik antagonisti",
         "ionFlux": "Adenozin: K⁺ çıkışı↑ (hiperpolarizasyon) & Ca²⁺↓ | Digoksin: 3 Na⁺ çıkamaz, 2 K⁺ giremez → Ca²⁺ᵢ↑ | MgSO₄: EAD/Ca²⁺ modülasyonu | Atropin: vagal IK,ACh kalkar.",
         "cellType": "Adenozin & Atropin: SA/AV nodal (yavaş yanıtlı) | Digoksin: miyokard + AV düğüm | MgSO₄: ventriküler miyokard/Purkinje (EAD)",
@@ -3257,5 +3257,22 @@
       "modelAnswer": "LQT3’te Meksiletin (geç Na⁺ akımı INaL blokajı); Brugada sendromunda Kinidin (Ito blokajı) tedavi seçeneğiyken Flekainid (IC) SCN5A blokajıyla VF provokasyonu nedeniyle kontrendikedir.",
       "whyExplanation": "Brugada sendromunda Faz 1 Ito/INa dengesizliği vardır: Kinidin Ito’yu kapatarak dengeyi düzeltir, Flekainid ise INa’yı aşırı kapatarak tabloyu ağırlaştırır."
     }
-  ]
+  ],
+  "masterSystemMap": {
+    "title": "Tüm Antiaritmikler: Tek Zihin Sistemi Haritası (I – II – III – IV + Bağımsız Acil Masası)",
+    "subtitle": "Bütün konuyu 2 kalp hücresi (Hızlı Ventrikül vs. Yavaş SA/AV Düğüm) ve 4 Vaughan Williams şalteriyle tek sistemde gör; Sınıflandırma Dışı 4 ajanı yapay ortak mekanizmaya zorlamadan ayrı acil masasında tut.",
+    "oneLineSystemStory": "Hızlı hücrede Sınıf I GİRİŞİ (Na⁺), Sınıf III ÇIKIŞI (K⁺) tutar; yavaş SA/AV düğümde Sınıf II GAZI (β₁→cAMP), Sınıf IV KAPISINI (Ca²⁺) frenler — bu dördüne sığmayan 4 bağımsız acil aracı ise ayrı Kontrol Masasındadır!",
+    "fastWingTitle": "SOL KANAT: Hızlı Yanıtlı Hücreler (Ventrikül / Purkinje)",
+    "fastWingSummary": "Faz 0 = Hızlı Na⁺ girişi (Sınıf I: IA, IB, IC → 7 ilaç) • Faz 3 = K⁺ çıkışı (Sınıf III → 5 ilaç). Yüzey EKG yansıması: QRS ve QT.",
+    "slowWingTitle": "SAĞ KANAT: Yavaş Yanıtlı Pacemaker / Nodal Hücreler (SA / AV Düğüm)",
+    "slowWingSummary": "Faz 4 = Spontan If/cAMP (Sınıf II → 3 ilaç) • Nodal Faz 0 = L-tipi Ca²⁺ (Sınıf IV → 2 ilaç). Yüzey EKG yansıması: Kalp hızı (RR) ve PR aralığı.",
+    "nonVwSeparationNote": "Bilimsel Ayrım: Sınıflandırma Dışı 4 ajanın (Adenozin, Digoksin, MgSO₄, Atropin) ortak bir farmakolojik mekanizması YOKTUR; her biri tamamen farklı bir reseptör, iyon pompası veya elektrolit mekanizmasıyla çalışır."
+  },
+  "classISuperMap": {
+    "title": "Sınıf I (Tümü: IA + IB + IC) — Tek Bütünsel Sodyum Şalter Haritası (7 İlaç)",
+    "umbrellaStory": "3 Sodyum Kapısı, 3 Ayrışma Hızı, 7 İlaç: 1A Çöl Piramidi orta hızda ayrılır + K⁺ tutar (UZATIR: Prokainamid, Disopiramid, Kinidin) • 1B Acil Servis en hızlı ayrılır, iskemik ventrikülde KISALTIR (Lidokain, Meksiletin) • 1C Yarış Pisti en yavaş ayrılır, ağır el freni QRS↑↑↑ yapar (Flekainid, Propafenon — CAST yasak!).",
+    "sharedMechanism": "Üç alt grubun tamamı hızlı yanıtlı (ventrikül/atriyum/Purkinje) hücrelerde voltaj kapılı hızlı Na⁺ kanallarını kullanım bağımlı (hızlı atan veya depolarize dokuda daha güçlü) bloke eder.",
+    "kineticsSpectrum": "Kanaldan Ayrışma Hızı: IB (En Hızlı) > IA (Orta) > IC (En Yavaş) — QRS Genişletme Gücü Bunun Tam Tersidir: IC (QRS↑↑↑) > IA (QRS↑) > IB (QRS Değişmez)!",
+    "subGroupOrderNote": "APD & QT Farkı (Unutulmaz Üçlü): IA = UZAR (K⁺ blokajı var) • IB = KISALIR (geç Na⁺↓, iskemik ventrikül) • IC = DEĞİŞMEZ (K⁺ etkisi minimal)."
+  }
 }

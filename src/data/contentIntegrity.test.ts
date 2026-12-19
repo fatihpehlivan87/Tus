@@ -690,4 +690,29 @@ describe('FarmakoHafıza – V1.2 Bütünsel Grup Hikâyeleri, Fizyoloji Şablon
     expect(roundTripped.mechanismRecall?.['mech-q-ia']?.correctCount).toBe(1);
     expect(roundTripped.mechanismRecall?.['mech-q-ia']?.attempts).toBe(1);
   });
+
+  it('üst grup (Sınıf I Tümü) ve genel sistem haritası tutarlıdır; Sınıflandırma Dışı yapay ortak mekanizma iddiası taşımaz', () => {
+    expect(pack.masterSystemMap.oneLineSystemStory.length).toBeGreaterThan(40);
+    expect(pack.masterSystemMap.nonVwSeparationNote).toContain('YOKTUR');
+    expect(pack.classISuperMap.kineticsSpectrum).toContain('IB');
+    expect(pack.classISuperMap.kineticsSpectrum).toContain('IC');
+
+    // CLASS_I filter in search returns exactly all 7 Class I drugs (IA + IB + IC)
+    const classIOnly = searchDrugs('', pack.drugs, pack.groups, 'CLASS_I');
+    expect(classIOnly).toHaveLength(7);
+    expect(classIOnly.every((r) => ['IA', 'IB', 'IC'].includes(r.drug.groupId))).toBe(true);
+
+    // Free recall evaluation for all 7 Class I drugs at once
+    const classIIds = classIOnly.map((r) => r.drug.id);
+    const classIRecall = evaluateFreeRecallAnswer(
+      'Kinidin, Prokainamid, Disopiramid, Lidokain, Meksiletin, Flekainid, Propafenon',
+      classIIds,
+      pack.drugs
+    );
+    expect(classIRecall.isPerfect).toBe(true);
+
+    // Search supports sharpened IV & NON_VW story cues
+    expect(searchDrugs('veranda', pack.drugs, pack.groups).map((r) => r.drug.id)).toContain('verapamil');
+    expect(searchDrugs('sinyalli', pack.drugs, pack.groups).map((r) => r.drug.id)).toContain('digoxin');
+  });
 });

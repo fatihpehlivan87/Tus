@@ -1,4 +1,5 @@
 export type GroupId = 'IA' | 'IB' | 'IC' | 'II' | 'III' | 'IV' | 'NON_VW';
+export type GroupFilterId = GroupId | 'ALL' | 'CLASS_I';
 
 export type MasteryDimension = 'group' | 'mechanism' | 'sideEffect';
 
@@ -191,6 +192,25 @@ export interface MechanismRecallChallenge {
   whyExplanation: string;
 }
 
+export interface ClassISuperMap {
+  title: string;
+  umbrellaStory: string;
+  sharedMechanism: string;
+  kineticsSpectrum: string;
+  subGroupOrderNote: string;
+}
+
+export interface MasterSystemMapData {
+  title: string;
+  subtitle: string;
+  oneLineSystemStory: string;
+  fastWingTitle: string;
+  fastWingSummary: string;
+  slowWingTitle: string;
+  slowWingSummary: string;
+  nonVwSeparationNote: string;
+}
+
 export interface TopicPack {
   id: string;
   title: string;
@@ -202,6 +222,8 @@ export interface TopicPack {
     title: string;
     summary: string;
   };
+  masterSystemMap: MasterSystemMapData;
+  classISuperMap: ClassISuperMap;
   stems: StemRule[];
   groups: DrugGroup[];
   drugs: Drug[];

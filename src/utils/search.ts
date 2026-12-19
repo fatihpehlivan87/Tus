@@ -100,6 +100,8 @@ export function searchDrugs(
   const filteredByGroup =
     groupFilter === 'ALL'
       ? drugs
+      : groupFilter === 'CLASS_I'
+      ? drugs.filter((d) => d.groupId === 'IA' || d.groupId === 'IB' || d.groupId === 'IC')
       : drugs.filter((d) => d.groupId === groupFilter);
 
   if (!normalizedQuery) {

@@ -15,7 +15,19 @@
 
 ---
 
-## 2. Hızlı Özet: 7 Grup Toplu İlaç Ezber Hikâyeleri
+## 2. Üst Sistem Haritası — Tüm Antiaritmikler Tek Zihin Modelinde (I–IV + Ayrı Acil Masası)
+
+> **Tek Cümlelik Sistem Kuralı:** Hızlı yanıtlı hücrede **Sınıf I GİRİŞİ (`Na⁺`)**, **Sınıf III ÇIKIŞI (`K⁺`)** tutar; yavaş SA/AV düğümde **Sınıf II GAZI (`β₁→cAMP`)**, **Sınıf IV KAPISINI (`Ca²⁺`)** frenler — bu dördüne sığmayan **4 Sınıflandırma Dışı ajan** ise ortak farmakolojik mekanizması OLMAYAN ayrı Acil Kontrol Masasındadır!
+
+- **Sol Kanat — Hızlı Yanıtlı Hücreler (Ventrikül / Purkinje):**
+  - **Sınıf I Üst-Grup Haritası (IA + IB + IC — 7 İlaç, Hızlı `Na⁺` Giriş Şalteri):** Kanaldan ayrışma hızı sırası `IB (en hızlı) > IA (orta) > IC (en yavaş)` → QRS genişlemesi tersi (`IC↑↑↑ > IA↑ > IB sabit`); APD/QT farkı: `IA UZAR` • `IB KISALIR` • `IC DEĞİŞMEZ`!
+  - **Sınıf III (`K⁺` Çıkış Barajı — 5 İlaç, 2+1+2):** Faz 3 `APD↑↑`, `ERP↑↑`, `QT↑↑` *(Amiodaron’da TdP nadir!)*.
+- **Sağ Kanat — Yavaş Yanıtlı Pacemaker / Nodal Hücreler (SA / AV Düğüm):**
+  - **Sınıf II (Sempatik Gaz Freni — 3 `-olol`):** `β₁→↓cAMP` → SA Faz 4↓, `PR↑` *(Stabil HFrEF✓, WPW✗)*.
+  - **Sınıf IV (Kalsiyum AV Kilidi — 2 Non-DHP, `-dipin`ler dışarıda!):** L-tipi `Ca²⁺`↓ → Nodal Faz 0↓, `PR↑` *(HFrEF✗, WPW✗)*.
+- **Ayrı Bölme — Sınıflandırma Dışı (4 Bağımsız Acil Aracı — Ortak Farmakolojik Mekanizma YOK!):** Adenozin (`A₁`), Digoksin (`Na⁺/K⁺-ATPaz` + vagus), Magnezyum Sülfat (EAD baskılama), Atropin (`M₂` vagus makası — bradiaritmi).
+
+### Hızlı Özet: 7 Grup Toplu İlaç Ezber Hikâyeleri
 
 | Grup | Grup Kimliği Çapası | Kısa Toplu Hafıza Hikâyesi | Kapsanan İlaçlar (21/21) |
 | :--- | :--- | :--- | :--- |
@@ -24,8 +36,8 @@
 | **Sınıf IC** (2) | **1C** = **C**AST yasağı + **C**iddi fren (QRS↑↑↑) + **Ç**atlak kalpte takla | *"1C Pistinde **FELEĞİ ŞAŞIRTAN `-cain-`** pilotu ile **PROPA-GANDA FENOMENİ**, çatlak yolda ağır frenle takla attı!"* | Flekainid, Propafenon |
 | **Sınıf II** (3) | **Sınıf 2** Gaz Odası + 3 **`-olol`** pedalı *(Sotalol Sınıf III'te!)* | *"Sınıf 2 Gaz Odasında **PRO PRANGALI**, **METRO'daki PRO** ve 9 dakikalık **ESEN MOLA** üç **`-olol`** pedalına bastı!"* | Propranolol, Metoprolol, Esmolol |
 | **Sınıf III** (5) | **3. Faz** K⁺ Barajı — **2+1+2** nöbetçi (`2 -aron + 1 -olol + 2 -tilid`) | *"3. Faz K⁺ Barajında **AMİRAL İYOT** ile **DRONE**'u, **SOTA**'ya yatmış **`-olol`**, **'İĞNE BU!'** diyen **`-tilid`** ve **DOKTOR FETHİ `-tilid`** nöbet tutar!"* | Amiodaron, Dronedaron, Sotalol, İbutilid, Dofetilid |
-| **Sınıf IV** (2) | **Sınıf 4** Kalsiyum AV Kapısı (`-dipin`ler kapı dışında!) | *"Sınıf 4 Kalsiyum AV Kapısında `-dipin`ler dışarıda; **'VERMEM!'** diyen **`-pamil`** kilidi ve **DİLİ TİTİZ ZEMİN** terazisi bekler!"* | Verapamil, Diltiazem |
-| **Sınıf Dışı** (4) | **5. Acil Kontrol Odası** (Vaughan Williams I–IV dışı 4 özel araç) | *"Sınıf Dışı Acil Masasında 4 özel araç: **ADENİN 'NO!' ZİNCİRİ**, **DİJİTAL OKLU** pompa, **MAGNEZYUM** burgu söndürücüsü ve kalbi **'AT!' diye PİMLEYEN Atropa**!"* | Adenozin, Digoksin, Magnezyum Sülfat, Atropin |
+| **Sınıf IV** (2) | **Sınıf 4** Kalsiyum AV Kapısı (`-dipin`ler kapı dışında!) | *"Sınıf 4 Kalsiyum AV Kapısında `-dipin`ler dışarıda; **VERANDA'daki 'VERMEM!' `-pamil`** kilidi ve **DİLİ TİTİZ ZEMİN** terazisi bekler!"* | Verapamil, Diltiazem |
+| **Sınıf Dışı** (4) | **5. Acil Kontrol Masası** *(Ortak mekanizma YOK!)* | *"Sınıf Dışı Acil Masasında 4 bağımsız araç: **ADENİN 'NO!' ZİNCİRİ**, **DİJİTAL OK SİNYALLİ** pompa, **MAGNEZYUM SÜLFAT** burgu söndürücüsü ve **ATROPA'nın kalbi 'AT!' diye PİMLEYEN** makası!"* | Adenozin, Digoksin, Magnezyum Sülfat, Atropin |
 
 ---
 
@@ -152,10 +164,10 @@ Aşağıdaki tablo **yalnızca resmi WHO INN Stem Book (`WHO/EMP/RHT/TSN/2018.1`
 
 ### GRUP 6 — Sınıf IV (Non-Dihidropiridin Ca²⁺ Kanal Blokerleri)
 
-- **Katman 1 (Toplu İlaç Hikâyesi):** *"Sınıf 4 Kalsiyum AV Kapısında **`-dipin`**ler dışarıda; **'VERMEM!'** diyen **`-pamil`** kilidi ve **DİLİ TİTİZ ZEMİN** terazisi bekler!"*
+- **Katman 1 (Toplu İlaç Hikâyesi):** *"Sınıf 4 Kalsiyum AV Kapısında **`-dipin`**ler dışarıda; **VERANDA'daki 'VERMEM!' `-pamil`** kilidi ve **DİLİ TİTİZ ZEMİN** terazisi bekler!"*
   - **Grup Kimliği:** **Sınıf IV** = 4. İstasyon Kalsiyum AV Kapısı — Yalnızca 2 non-DHP bekçi (`-dipin`ler damar seçicidir, refleks taşikardi yapar → antiaritmik DEĞİL!).
   - **Kelime → Gerçek İlaç Eşleştirmesi:**
-    - `'VERMEM!' diyen -pamil kilidi` → `Ver(mem)` + `-pamil` = **Verapamil**
+    - `VERANDA'daki 'VERMEM!' -pamil kilidi` → `Vera(nda / 'Vermem!')` + `-pamil` = **Verapamil**
     - `DİLİ TİTİZ ZEMİN terazisi` → `Dil` + `ti(tiz)` + `zem(in)` = **Diltiazem**
 - **Katman 2 (Ortak Mekanizma):**
   - *Hafıza Metaforu:* Nodal hücrelerde Faz 0 sodyumla değil kalsiyumla (`L-tipi Ca²⁺`) açılır; Sınıf IV bu kapıya doğrudan kilit vurunca AV geçişi yavaşlar (`PR↑`, `QRS/QT` değişmez).
@@ -166,14 +178,15 @@ Aşağıdaki tablo **yalnızca resmi WHO INN Stem Book (`WHO/EMP/RHT/TSN/2018.1`
 
 ---
 
-### GRUP 7 — Sınıflandırma Dışı / Özel Ritim Yönetim Ajanları (4 Acil Araç)
+### GRUP 7 — Sınıflandırma Dışı / Özel Ritim Yönetim Ajanları (4 Bağımsız Acil Aracı — Ortak Mekanizma YOK!)
 
-- **Katman 1 (Toplu İlaç Hikâyesi):** *"Sınıf Dışı Acil Masasında 4 özel araç: **ADENİN 'NO!' ZİNCİRİ**, **DİJİTAL OKLU** pompa, **MAGNEZYUM** burgu söndürücüsü ve kalbi **'AT!' diye PİMLEYEN Atropa**!"*
+- **Katman 1 (Toplu İlaç Hikâyesi):** *"Sınıf Dışı Acil Masasında 4 bağımsız araç: **ADENİN 'NO!' ZİNCİRİ**, **DİJİTAL OK SİNYALLİ** pompa, **MAGNEZYUM SÜLFAT** burgu söndürücüsü ve **ATROPA'nın kalbi 'AT!' diye PİMLEYEN** makası!"*
+  - **Bilimsel Kural:** Bu 4 ajanın ortak bir farmakolojik mekanizması **YOKTUR**; yapay bir ortak mekanizma altında birleştirilmezler.
   - **Kelime → Gerçek İlaç Eşleştirmesi:**
     - `ADENİN 'NO!' ZİNCİRİ` → `Ade(nin)` + `no` + `zin(cir)` = **Adenozin**
-    - `DİJİTAL OKLU pompa` → `Dig(italis)` + `ok` + `sin` = **Digoksin**
-    - `MAGNEZYUM burgu söndürücüsü` → **Magnezyum Sülfat (`MgSO₄`)**
-    - `kalbi 'AT!' diye PİMLEYEN Atropa` → `At` + `ro(pa)` + `pin(pim)` = **Atropin**
+    - `DİJİTAL OK SİNYALLİ pompa` → `Dig(italis)` + `ok` + `sin(yal)` = **Digoksin**
+    - `MAGNEZYUM SÜLFAT burgu söndürücüsü` → **Magnezyum Sülfat (`MgSO₄`)**
+    - `ATROPA'nın kalbi 'AT!' diye PİMLEYEN makası` → `At('AT!')` + `ro(Atropa)` + `pin(pim)` = **Atropin**
 - **Katman 2 & 3 (Her İlacın Kendine Özgü Mekanizması & İmza Yan Etkileri):**
   18. **Adenozin** (*Endojen pürin nükleozidi*): AV düğümde **`A₁` (`Gi`)** → `K⁺` çıkışı (`IK,ACh`)↑ (**hiperpolarizasyon**) + `cAMP/Ca²⁺`↓ → `<10 sn` geçici tam AV blok. Düzenli dar PSVT’de ilk tercih (hızlı IV bolus + SF flush). Flushing, göğüs sıkışması, **bronkospazm**, kısa asistoli saniyeler sürer. **Teofilin/Kafein** bloke eder; **Dipiridamol** artırır; **WPW’li AF’de kontrendike!**
   19. **Digoksin** (*Digitalis / Yüksükotu*): **`Na⁺/K⁺-ATPaz`** pompasını (normalde 3 Na⁺ dışarı, 2 K⁺ içeri) bloke eder → Na⁺ dışarı çıkamaz & **K⁺ hücre içine giremez** → `NCX` yavaşlar → `Ca²⁺ᵢ↑` (pozitif inotropi) + santral **vagal tonus↑** (AV `PR↑`). **İki Potasyum Kuralı:** Kronikte **hipokalemi** toksisiteyi ağırlaştırır (K⁺ ile bağlanma yeri yarışması); **akut aşırı dozda** ise K⁺ hücre içine giremediği için **hiperkalemi** gelişir! Çanaklaşmış ST = **dijital etkisi (toksisite değil!)**. Ksantopsi (sarı-yeşil), bulantı, PVC, AV bloklu AT, bidireksiyonel VT; antidot **Digoksin-spesifik Fab**; WPW’li AF’de yasak; Kinidin/Amiodaron/Verapamil/Dronedaron düzeyini artırır.

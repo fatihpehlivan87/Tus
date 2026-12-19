@@ -309,7 +309,9 @@ export const HolisticGroupCard: React.FC<HolisticGroupCardProps> = ({
             <div>
               <div className="text-xs font-extrabold uppercase tracking-wider text-indigo-800 flex items-center gap-1.5">
                 <GitBranch className="w-4 h-4" />
-                Katman 2 • Ortak Mekanizma (Hafıza Metaforu + Ayrı Bilimsel Fizyoloji)
+                {group.id === 'NON_VW'
+                  ? 'Katman 2 • 4 Bağımsız Mekanizma (Ortak Farmakolojik Mekanizma Yok!)'
+                  : 'Katman 2 • Ortak Mekanizma (Hafıza Metaforu + Ayrı Bilimsel Fizyoloji)'}
               </div>
               <div className="text-[11px] text-indigo-900/80 mt-0.5">
                 {mechanismMemory.templateLabel} • {group.apEffect} • {group.ekgEffect}

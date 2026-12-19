@@ -20,7 +20,11 @@
   - Karşılaştır sekmesine 5 "Neden Farklılar?" karşılaştırmalı mekanizma haritası eklendi.
   - Aktif Hatırlama stüdyosuna **Hikâye/Görsel → Tüm İlaç İsimleri** yönü ve **Mekanizma & Farklar (14 soru, çoklu deterministik + aşamalı ipucu)** modu eklendi.
   - `storage.ts` V1.0 → V1.2 ve V1.1.1 (`schemaVersion: 2`) → V1.2 (`schemaVersion: 3`) geriye dönük uyumlu migration ile korundu; mevcut kanıtlanmış ustalıklar sıfırlanmaz.
-- [x] **Aşama 4 — Doğrulama & Güvenli Canlıya Alma:** 24/24 Vitest regresyon testi, `tsc && vite build` (`/tus/`), GitHub `main` push ve yedekli `/var/www/tus` yayını.
+- [x] **Ek Bütünsel Sistem Haritaları (Üst Grup & Genel Sistem):**
+  - `MasterSystemMap.tsx`: Vaughan Williams I–II–III–IV sınıflarını 2 fizyolojik kanatla (Hızlı Yanıtlı Ventrikül: I Giriş / III Çıkış; Yavaş Yanıtlı Nodal: II Gaz Freni / IV Kalsiyum Kilidi) tek zihin modelinde birleştiren ve Sınıflandırma Dışı 4 ajanı yapay ortak mekanizma olmadan ayrı acil masasında tutan sistem haritası (+ Hatırlama Modu).
+  - `ClassISuperMapCard.tsx`: Sınıf I (Tümü: IA + IB + IC — 7 ilaç) üst grup filtresi, ortak hızlı Na⁺ mekanizması, ayrışma hızı spektrumu (`IB > IA > IC`), karşılaştırmalı ventriküler AP SVG'si ve 7 ilacı birden yazarak test etme modu (`RecallStudioView.tsx`).
+  - Sınıf IV (`VERANDA'daki 'VERMEM!' -pamil kilidi`) ve Sınıf Dışı (`DİJİTAL OK SİNYALLİ pompa`, `MAGNEZYUM SÜLFAT`, `ATROPA'nın 'AT!' PİMLEYEN makası`) fonetik çağrışımları ilk gruplarla aynı kalite düzeyine yükseltildi.
+- [x] **Aşama 4 — Doğrulama & Güvenli Canlıya Alma:** 25/25 Vitest regresyon testi, `tsc && vite build` (`/tus/`), GitHub `main` push ve yedekli `/var/www/tus` yayını.
 
 ## V1.1.1 Son Kalite Kontrolü
 - [x] **Tıbbi Doğruluk (Dronedaron & 21 İlaç Son Taraması):** FDA & EMA Multaq monografları doğrulandı; Dronedaron'un iyotsuz yapısıyla tiroid/akciğer toksisitesinin Amiodaron'a kıyasla belirgin düşük olduğu korunurken, pazarlama sonrası nadir **interstisyel akciğer hastalığı / pnömonit / pulmoner fibrozis** bildirimleri JSON, rehber, karşılaştırma ve görsel sahneye eklendi. Lidokain ve Esmolol alternatif açıklamalarındaki iki küçük kesinlik ifadesi de yumuşatıldı.

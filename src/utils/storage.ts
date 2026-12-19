@@ -489,7 +489,7 @@ export function recordMechanismRecallResult(
 
 export function recordGroupRecallResult(
   state: UserState,
-  groupId: GroupId,
+  groupId: GroupId | 'CLASS_I',
   scorePct: number,
   isPerfect: boolean,
   now: number = Date.now()

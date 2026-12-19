@@ -18,6 +18,7 @@ import {
 import { getActivePack, TOPIC_PACKS } from './data/packRegistry';
 import {
   Drug,
+  GroupFilterId,
   GroupId,
   MasteryDimension,
   MemoryChoice,
@@ -43,9 +44,15 @@ import {
 } from './utils/storage';
 import { VisualScenesView } from './components/VisualScenesView';
 import { CompareView } from './components/CompareView';
-import { RecallStudioView, StudioMode } from './components/RecallStudioView';
+import {
+  RecallGroupTarget,
+  RecallStudioView,
+  StudioMode,
+} from './components/RecallStudioView';
 import { DrugDetailModal } from './components/DrugDetailModal';
 import { HolisticGroupCard } from './components/HolisticGroupCard';
+import { MasterSystemMap } from './components/MasterSystemMap';
+import { ClassISuperMapCard } from './components/ClassISuperMapCard';
 
 type TabId = 'learn' | 'visuals' | 'compare' | 'recall';
 
@@ -73,10 +80,10 @@ export function App() {
 
   const [activeTab, setActiveTab] = useState<TabId>('learn');
   const [query, setQuery] = useState('');
-  const [groupFilter, setGroupFilter] = useState<GroupId | 'ALL'>('ALL');
+  const [groupFilter, setGroupFilter] = useState<GroupFilterId>('ALL');
   const [selectedDrugId, setSelectedDrugId] = useState<string | null>(null);
   const [recallLaunchMode, setRecallLaunchMode] = useState<StudioMode | undefined>(undefined);
-  const [recallLaunchGroupId, setRecallLaunchGroupId] = useState<GroupId | undefined>(undefined);
+  const [recallLaunchGroupId, setRecallLaunchGroupId] = useState<RecallGroupTarget | undefined>(undefined);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
   const groupCardRef = useRef<HTMLDivElement>(null);
@@ -138,7 +145,7 @@ export function App() {
   };
 
   const handleRecordGroupRecall = (
-    groupId: GroupId,
+    groupId: RecallGroupTarget,
     scorePct: number,
     isPerfect: boolean
   ) => {
@@ -165,15 +172,15 @@ export function App() {
     );
   };
 
-  const handleOpenGroup = (gid: GroupId) => {
-    setGroupFilter(gid);
+  const handleOpenGroup = (filter: GroupFilterId) => {
+    setGroupFilter(filter);
     setQuery('');
     setTimeout(() => {
       groupCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 50);
   };
 
-  const handleJumpToGroupRecall = (gid: GroupId) => {
+  const handleJumpToGroupRecall = (gid: RecallGroupTarget) => {
     setRecallLaunchMode('group-free-recall');
     setRecallLaunchGroupId(gid);
     setActiveTab('recall');
@@ -201,7 +208,19 @@ export function App() {
   };
 
   const selectedGroupObj =
-    groupFilter !== 'ALL' ? groupMap.get(groupFilter) ?? null : null;
+    groupFilter !== 'ALL' && groupFilter !== 'CLASS_I'
+      ? groupMap.get(groupFilter) ?? null
+      : null;
+
+  const classISubGroups = useMemo(
+    () => pack.groups.filter((g) => g.id === 'IA' || g.id === 'IB' || g.id === 'IC'),
+    [pack.groups]
+  );
+
+  const classIDrugs = useMemo(
+    () => pack.drugs.filter((d) => d.groupId === 'IA' || d.groupId === 'IB' || d.groupId === 'IC'),
+    [pack.drugs]
+  );
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -399,7 +418,11 @@ export function App() {
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
                   <span>
                     <strong className="text-slate-900">{searchResults.length}</strong> ilaç bulundu
-                    {selectedGroupObj ? ` (${selectedGroupObj.shortName} filtresi aktif)` : ''}
+                    {groupFilter === 'CLASS_I'
+                      ? ' (Sınıf I Tümü filtresi aktif)'
+                      : selectedGroupObj
+                      ? ` (${selectedGroupObj.shortName} filtresi aktif)`
+                      : ''}
                   </span>
                   <div className="flex items-center gap-2">
                     {groupFilter !== 'ALL' && (
@@ -434,6 +457,17 @@ export function App() {
                 >
                   Tümü ({pack.drugs.length})
                 </button>
+                <button
+                  type="button"
+                  onClick={() => setGroupFilter('CLASS_I')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-extrabold whitespace-nowrap border transition-colors ${
+                    groupFilter === 'CLASS_I'
+                      ? 'bg-violet-700 text-white border-violet-700'
+                      : 'bg-violet-50 text-violet-900 border-violet-200 hover:bg-violet-100'
+                  }`}
+                >
+                  Sınıf I Tümü ({classIDrugs.length})
+                </button>
                 {pack.groups.map((g) => (
                   <button
                     key={g.id}
@@ -451,9 +485,21 @@ export function App() {
               </div>
             </div>
 
-            {/* Holistic Group Hub: 7-Group Overview Strip (when ALL selected) OR Full 3-Layer Holistic Group Card */}
+            {/* Holistic Macro & Group Hub:
+                - ALL (no search): MasterSystemMap (Vaughan Williams I-IV single system + separate Non-VW!)
+                - CLASS_I: ClassISuperMapCard (IA + IB + IC all 7 drugs in one map!)
+                - Specific group: Full 3-Layer HolisticGroupCard */}
             <div ref={groupCardRef} className="scroll-mt-28">
-              {selectedGroupObj ? (
+              {groupFilter === 'CLASS_I' ? (
+                <ClassISuperMapCard
+                  superMap={pack.classISuperMap}
+                  subGroups={classISubGroups}
+                  drugs={classIDrugs}
+                  onSelectSubGroup={(gid) => handleOpenGroup(gid)}
+                  onOpenDrug={(id) => setSelectedDrugId(id)}
+                  onStartClassIRecall={() => handleJumpToGroupRecall('CLASS_I')}
+                />
+              ) : selectedGroupObj ? (
                 <HolisticGroupCard
                   group={selectedGroupObj}
                   groupDrugs={pack.drugs.filter((d) => d.groupId === selectedGroupObj.id)}
@@ -469,72 +515,30 @@ export function App() {
                 />
               ) : (
                 !query.trim() && (
-                  <section className="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <h2 className="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-1.5">
-                          <Sparkles className="w-4 h-4 text-amber-500" />
-                          Önce Grubu Topluca Öğren — 7 Bütünsel Grup Hikâyesi
-                        </h2>
-                        <p className="text-xs text-slate-600">
-                          Bir gruba tıkla: kısa toplu hikâye, kelime→ilaç eşleştirmesi, görsel hafıza kartı ve ortak mekanizma şeması doğrudan açılsın.
-                        </p>
-                      </div>
-                      <span className="text-[11px] font-semibold text-slate-500">
-                        7 Grup • {pack.drugs.length} Çekirdek TUS İlacı
-                      </span>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
-                      {pack.groups.map((g) => {
-                        const memberCount = pack.drugs.filter((d) => d.groupId === g.id).length;
-                        return (
-                          <button
-                            key={g.id}
-                            type="button"
-                            onClick={() => handleOpenGroup(g.id)}
-                            className="text-left rounded-xl border border-slate-200 bg-slate-50 hover:border-indigo-400 hover:bg-indigo-50/40 p-3 space-y-1.5 transition-all flex flex-col justify-between"
-                          >
-                            <div className="space-y-1">
-                              <div className="flex items-center justify-between gap-2">
-                                <span
-                                  className={`px-2 py-0.5 rounded-md text-[11px] font-extrabold border ${
-                                    ACCENT_BADGE[g.accent] ?? ACCENT_BADGE.slate
-                                  }`}
-                                >
-                                  {g.shortName} ({memberCount} ilaç)
-                                </span>
-                                <span className="text-[11px] font-bold text-indigo-600">
-                                  Grubu Aç →
-                                </span>
-                              </div>
-                              <p className="text-xs font-bold text-slate-900 leading-snug">
-                                {g.holisticMemory.shortStory}
-                              </p>
-                            </div>
-                            <div className="text-[11px] text-slate-500 pt-1 border-t border-slate-200/70">
-                              <strong className="text-slate-700">EKG:</strong> {g.ekgEffect}
-                            </div>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </section>
+                  <MasterSystemMap
+                    data={pack.masterSystemMap}
+                    groups={pack.groups}
+                    drugs={pack.drugs}
+                    onSelectFilter={handleOpenGroup}
+                    onOpenDrug={(id) => setSelectedDrugId(id)}
+                  />
                 )
               )}
             </div>
 
-            {selectedGroupObj && (
+            {(selectedGroupObj || groupFilter === 'CLASS_I') && (
               <div className="flex items-center justify-between gap-2 pt-1">
                 <h3 className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-600">
-                  {selectedGroupObj.shortName} İlaç Kartları ({searchResults.length} İlaç — Ayrıntı, Kişisel Not &amp; Kendi Kodun)
+                  {groupFilter === 'CLASS_I'
+                    ? `Sınıf I Tüm İlaç Kartları (${searchResults.length} İlaç — IA, IB, IC)`
+                    : `${selectedGroupObj?.shortName} İlaç Kartları (${searchResults.length} İlaç — Ayrıntı, Kişisel Not & Kendi Kodun)`}
                 </h3>
                 <button
                   type="button"
                   onClick={() => setGroupFilter('ALL')}
                   className="text-xs font-bold text-indigo-600 hover:underline"
                 >
-                  Tüm Gruplara Dön
+                  Genel Sistem Haritasına Dön
                 </button>
               </div>
             )}
@@ -730,6 +734,7 @@ export function App() {
           <RecallStudioView
             drugs={pack.drugs}
             groups={pack.groups}
+            classISuperMap={pack.classISuperMap}
             sideEffectChallenges={pack.sideEffectChallenges}
             mechanismChallenges={pack.mechanismChallenges}
             userState={userState}
