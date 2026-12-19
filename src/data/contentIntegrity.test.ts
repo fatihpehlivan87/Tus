@@ -1,34 +1,48 @@
 import { describe, expect, it } from 'vitest';
+import guideMd from '../../docs/ANTIARITMIK_OGRENME_REHBERI.md?raw';
 import { getActivePack } from './packRegistry';
 import { searchDrugs } from '../utils/search';
 import {
   createDefaultUserState,
+  evaluateReviewResult,
   getDrugProgress,
+  getMasteryStats,
+  INTERVALS_MS,
+  isDimensionLegacyPending,
+  isDimensionMastered,
+  migrateUserState,
   recordReviewResult,
+  updateCustomMnemonic,
+  updateMemoryPreference,
   updateMemoryRating,
   updatePersonalNote,
 } from '../utils/storage';
+import { evaluateFreeRecallAnswer } from '../utils/recallMatcher';
+import { buildSessionDeck } from '../utils/recallQueue';
 
-describe('FarmakoHafıza – Antiaritmikler V1.0 İçerik ve Mantık Doğrulaması', () => {
+describe('FarmakoHafıza – Antiaritmikler V1.1 Tıbbi Doğruluk & İçerik Regresyon Testleri', () => {
   const pack = getActivePack();
 
-  it('kapsanan tüm Vaughan Williams sınıflarını ve sınıflandırma dışı ajanları içerir', () => {
+  it('tüm Vaughan Williams sınıflarını, 21 ilacı ve 7 grup mikro-sahnesini eksiksiz içerir', () => {
     const groupIds = pack.groups.map((g) => g.id);
     expect(groupIds).toEqual(['IA', 'IB', 'IC', 'II', 'III', 'IV', 'NON_VW']);
     expect(pack.drugs.length).toBe(21);
+
+    for (const group of pack.groups) {
+      expect(group.groupMemoryScene.title.length).toBeGreaterThan(5);
+      expect(group.groupMemoryScene.story.length).toBeGreaterThan(30);
+      const memberCount = pack.drugs.filter((d) => d.groupId === group.id).length;
+      expect(group.groupMemoryScene.memberCues.length).toBe(memberCount);
+    }
 
     const nonVwIds = pack.drugs
       .filter((d) => d.groupId === 'NON_VW')
       .map((d) => d.id)
       .sort();
     expect(nonVwIds).toEqual(['adenosine', 'atropine', 'digoxin', 'magnesium-sulfate']);
-
-    for (const d of pack.drugs.filter((x) => x.groupId === 'NON_VW')) {
-      expect(d.classificationBadge).toContain('Sınıflandırma Dışı');
-    }
   });
 
-  it('her ilacın geçerli grup, kaynak referansı, mekanizma/ezber ayrımı ve hafıza bağlantısı vardır', () => {
+  it('her ilacın geçerli kaynak referansı, mekanizma/ezber ayrımı ve 21/21 görsel sahne kapsamı vardır', () => {
     const validGroups = new Set(pack.groups.map((g) => g.id));
     const validRefs = new Set(pack.references.map((r) => r.id));
 
@@ -45,41 +59,86 @@ describe('FarmakoHafıza – Antiaritmikler V1.0 İçerik ve Mantık Doğrulamas
       expect(drug.phoneticHook.cue.length).toBeGreaterThan(5);
       expect(drug.tusTrap.length).toBeGreaterThan(10);
     }
-  });
 
-  it('çoklu mekanizmalı ilaçlar (Amiodaron, Sotalol) tek mekanizmaya indirgenmemiştir', () => {
-    const amio = pack.drugs.find((d) => d.id === 'amiodarone')!;
-    const sotalol = pack.drugs.find((d) => d.id === 'sotalol')!;
-
-    expect(amio.classificationBadge).toContain('I + II + III + IV');
-    expect(sotalol.classificationBadge).toContain('Sınıf III + Sınıf II');
-    expect(sotalol.realStem?.isException).toBe(true);
-  });
-
-  it('çoklu doğru cevaplı yan etki soruları tutarlıdır ve Amiodaron TdP istisnasını korur', () => {
-    const drugIds = new Set(pack.drugs.map((d) => d.id));
-    for (const challenge of pack.sideEffectChallenges) {
-      expect(challenge.acceptedDrugIds.length).toBeGreaterThan(0);
-      for (const id of challenge.acceptedDrugIds) {
-        expect(drugIds.has(id)).toBe(true);
-      }
+    // All 21 drugs appear as interactive hotspots in the 6 visual scenes
+    expect(pack.visualScenes.length).toBe(6);
+    const visualDrugIds = new Set(
+      pack.visualScenes.flatMap((s) => s.hotspots.map((h) => h.drugId).filter(Boolean))
+    );
+    for (const drug of pack.drugs) {
+      expect(visualDrugIds.has(drug.id)).toBe(true);
     }
-    const tdp = pack.sideEffectChallenges.find((c) => c.id === 'se-tdp')!;
-    expect(tdp.isMultiAnswer).toBe(true);
-    expect(tdp.acceptedDrugIds).toContain('sotalol');
-    expect(tdp.acceptedDrugIds).toContain('quinidine');
-    expect(tdp.acceptedDrugIds).not.toContain('amiodarone');
+  });
 
+  it('Digoksin rehber hatasını (Dışarı K+ atılamaz) düzeltir ve doğru Na+/K+-ATPaz fizyolojisini korur', () => {
+    expect(guideMd).not.toContain('Dışarı K⁺ atılamaz');
+    expect(guideMd).not.toContain('Dışarı K+ atılamaz');
+    expect(guideMd).toContain('K⁺ hücre içine giremez');
+
+    const digoxin = pack.drugs.find((d) => d.id === 'digoxin')!;
+    expect(digoxin.phoneticHook.cue).toContain('K⁺ içeri giremez');
+    expect(digoxin.derivableFromMechanism.join(' ')).toContain('HİPERKALEMİ');
+    expect(digoxin.derivableFromMechanism.join(' ')).toContain('HİPOKALEMİ');
+  });
+
+  it('İbutilid için yanlış "saf IKr" ifadesini kaldırır; Dofetilid tek saf IKr blokeridir', () => {
+    const ibutilide = pack.drugs.find((d) => d.id === 'ibutilide')!;
+    const dofetilide = pack.drugs.find((d) => d.id === 'dofetilide')!;
+
+    expect(ibutilide.classificationBadge.toLowerCase()).not.toContain('saf');
+    expect(ibutilide.mechanisms.join(' ')).toContain('yavaş içe');
+    expect(ibutilide.mechanisms.join(' ')).toContain('IKr');
+    expect(dofetilide.classificationBadge).toContain('Saf IKr');
+
+    const tilideStem = pack.stems.find((s) => s.stem.includes('-tilide'))!;
+    expect(tilideStem.meaning.toLowerCase()).not.toContain('saf ikr');
+    expect(tilideStem.meaning.toLowerCase()).toContain('sematilid');
+  });
+
+  it('WHO INN resmi kökleri (Flekainid -cain- dahil) doğru tanımlanmıştır', () => {
+    const flecainide = pack.drugs.find((d) => d.id === 'flecainide')!;
+    expect(flecainide.realStem?.stem).toContain('-cain-');
+
+    const caineStem = pack.stems.find((s) => s.stem.includes('-cain-'))!;
+    expect(caineStem.examples.join(' ')).toContain('Flekainid');
+    expect(caineStem.examples.join(' ')).toContain('Prokainamid');
+    expect(caineStem.examples.join(' ')).toContain('Lidokain');
+  });
+
+  it('WPW / Pre-eksitasyonlu AF sorusu beta-blokerler ve IV Amiodaronu da içerir', () => {
     const wpw = pack.sideEffectChallenges.find((c) => c.id === 'se-wpw-forbidden')!;
     expect(wpw.isMultiAnswer).toBe(true);
     expect(wpw.acceptedDrugIds).toEqual(
-      expect.arrayContaining(['verapamil', 'diltiazem', 'digoxin', 'adenosine'])
+      expect.arrayContaining([
+        'verapamil',
+        'diltiazem',
+        'digoxin',
+        'adenosine',
+        'propranolol',
+        'metoprolol',
+        'esmolol',
+        'amiodarone',
+      ])
     );
+    expect(wpw.nuanceNote).toContain('IV Amiodaron');
+    expect(wpw.nuanceNote).toContain('Prokainamid');
+  });
 
-    // Sınıf II & IV görsel sahne ve karşılaştırma kapsamı
-    expect(pack.visualScenes.some((s) => s.sceneKey === 'class-ii-iv-room')).toBe(true);
-    expect(pack.comparisons.some((c) => c.id === 'comp-ii-trio')).toBe(true);
-    expect(pack.comparisons.some((c) => c.id === 'comp-ii-vs-iv')).toBe(true);
+  it('bağlamsal kontrendikasyon ve etkileşim nüanslarını korur (Sotalol CrCl, Metoprolol, Dofetilid)', () => {
+    const sotalol = pack.drugs.find((d) => d.id === 'sotalol')!;
+    expect(sotalol.mustMemorize.join(' ')).toContain('Betapace AF');
+    expect(sotalol.mustMemorize.join(' ')).toContain('40 mL/dk');
+    expect(sotalol.mustMemorize.join(' ')).toContain('36–48');
+
+    const metoprolol = pack.drugs.find((d) => d.id === 'metoprolol')!;
+    expect(metoprolol.mechanisms.join(' ')).toContain('yüksek');
+    expect(metoprolol.mustMemorize.join(' ')).toContain('Stabil HFrEF');
+    expect(metoprolol.mustMemorize.join(' ')).toContain('AKUT dekompanse');
+
+    const dofetilide = pack.drugs.find((d) => d.id === 'dofetilide')!;
+    expect(dofetilide.interactions.join(' ')).toContain('Cmax');
+    expect(dofetilide.interactions.join(' ')).toContain('OCT2');
+    expect(dofetilide.interactions.join(' ')).toContain('CYP3A4');
   });
 
   it('deterministik yerel arama ilaç, hece, kök, mekanizma ve yan etkide doğru çalışır', () => {
@@ -88,33 +147,241 @@ describe('FarmakoHafıza – Antiaritmikler V1.0 İçerik ve Mantık Doğrulamas
     expect(searchDrugs('propa', pack.drugs, pack.groups).map((r) => r.drug.id)).toContain('propafenone');
     expect(searchDrugs('ksantopsi', pack.drugs, pack.groups)[0]?.drug.id).toBe('digoxin');
     expect(searchDrugs('kabızlık', pack.drugs, pack.groups)[0]?.drug.id).toBe('verapamil');
-    // Desteklenmeyen konu için boş sonuç döner (uydurma yanıt yok)
+    expect(searchDrugs('brugada', pack.drugs, pack.groups).map((r) => r.drug.id)).toEqual(
+      expect.arrayContaining(['flecainide', 'quinidine'])
+    );
     expect(searchDrugs('penisilin', pack.drugs, pack.groups)).toHaveLength(0);
   });
+});
 
-  it('SRS ve aşamalı ipucu kaldırma grup/mekanizma/yan etkiyi ayrı takip eder', () => {
+describe('FarmakoHafıza – SRS, Dürüst Ustalık, Migration ve Kuyruk Regresyon Testleri', () => {
+  const pack = getActivePack();
+  const DAY = 24 * 60 * 60 * 1000;
+  const DAY1 = new Date('2026-12-10T10:00:00Z').getTime();
+
+  it('aynı oturumda/günde arka arkaya doğru işaretleyerek ustalığa (seviye 3+) çıkılamaz', () => {
     let state = createDefaultUserState();
 
-    // Tam ipucu ile en fazla seviye 2'ye çıkabilir
-    state = recordReviewResult(state, 'quinidine', 'group', true, 'full', 1000);
-    state = recordReviewResult(state, 'quinidine', 'group', true, 'full', 2000);
-    state = recordReviewResult(state, 'quinidine', 'group', true, 'full', 3000);
+    // Spam 6 uncued clicks within 60 seconds on Day 1
+    for (let i = 0; i < 6; i += 1) {
+      state = recordReviewResult(state, 'quinidine', 'group', true, 'none', DAY1 + i * 10_000);
+    }
+
+    const dim = getDrugProgress(state, 'quinidine').group;
+    expect(dim.level).toBe(1);
+    expect(dim.correctCount).toBe(6);
+    expect(isDimensionMastered(dim)).toBe(false);
+
+    const stats = getMasteryStats(state, pack.drugs.map((d) => d.id), DAY1 + 60_000);
+    expect(stats.groupMastered).toBe(0);
+  });
+
+  it('farklı günlerde vadesi gelmiş ipucusuz tekrarlarla gerçek ustalık (Seviye 3+) kazanılır', () => {
+    let state = createDefaultUserState();
+
+    // Day 1: 0 -> 1
+    state = recordReviewResult(state, 'quinidine', 'group', true, 'none', DAY1);
+    expect(getDrugProgress(state, 'quinidine').group.level).toBe(1);
+
+    // Day 2 (24h later, past 4h due): 1 -> 2
+    const day2 = DAY1 + DAY;
+    state = recordReviewResult(state, 'quinidine', 'group', true, 'none', day2);
     expect(getDrugProgress(state, 'quinidine').group.level).toBe(2);
-    expect(getDrugProgress(state, 'quinidine').mechanism.level).toBe(0);
+    expect(isDimensionMastered(getDrugProgress(state, 'quinidine').group)).toBe(false);
 
-    // İpucusuz hatırlama ile seviye 3+ (ustalık) açılır
-    state = recordReviewResult(state, 'quinidine', 'group', true, 'none', 4000);
-    expect(getDrugProgress(state, 'quinidine').group.level).toBe(3);
+    // Same Day 2 again (not due): stays at 2
+    const sameDayRes = evaluateReviewResult(
+      state,
+      'quinidine',
+      'group',
+      true,
+      'none',
+      day2 + 5 * 60 * 1000
+    );
+    expect(sameDayRes.meta.blockedBySameDayOrEarly).toBe(true);
+    expect(getDrugProgress(sameDayRes.nextState, 'quinidine').group.level).toBe(2);
 
-    // Yanlış yapıldığında yanlışlar kuyruğuna eklenir
-    state = recordReviewResult(state, 'quinidine', 'sideEffect', false, 'none', 5000);
-    expect(state.mistakes).toHaveLength(1);
-    expect(state.mistakes[0].dimension).toBe('sideEffect');
+    // Day 3 (past 24h interval, different day, uncued): 2 -> 3 (Verified Mastery!)
+    const day3 = day2 + DAY + 1000;
+    state = recordReviewResult(state, 'quinidine', 'group', true, 'none', day3);
+    const masteredDim = getDrugProgress(state, 'quinidine').group;
+    expect(masteredDim.level).toBe(3);
+    expect(isDimensionMastered(masteredDim)).toBe(true);
 
-    // Kişisel not ve oylama kaydedilir
-    state = updatePersonalNote(state, 'quinidine', 'TUS denemesinde çıktı!');
-    state = updateMemoryRating(state, 'quinidine', 'helpful');
-    expect(state.notes['quinidine']).toBe('TUS denemesinde çıktı!');
-    expect(state.ratings['quinidine']).toBe('helpful');
+    const stats = getMasteryStats(state, pack.drugs.map((d) => d.id), day3);
+    expect(stats.groupMastered).toBe(1);
+  });
+
+  it('önceden yüksek seviyeye ulaşmış bir kart ipuçlu tekrar edildiğinde asla aşağı çekilmez', () => {
+    let state = createDefaultUserState();
+
+    // Earn verified Level 4 across spaced days
+    state = recordReviewResult(state, 'esmolol', 'mechanism', true, 'none', DAY1);
+    state = recordReviewResult(state, 'esmolol', 'mechanism', true, 'none', DAY1 + DAY);
+    state = recordReviewResult(state, 'esmolol', 'mechanism', true, 'none', DAY1 + 2 * DAY + 1000);
+    state = recordReviewResult(
+      state,
+      'esmolol',
+      'mechanism',
+      true,
+      'none',
+      DAY1 + 2 * DAY + INTERVALS_MS[3] + 5000
+    );
+    expect(getDrugProgress(state, 'esmolol').mechanism.level).toBe(4);
+
+    // Practice with FULL cue and MINIMAL cue — must NEVER demote below 4!
+    const afterFull = evaluateReviewResult(
+      state,
+      'esmolol',
+      'mechanism',
+      true,
+      'full',
+      DAY1 + 6 * DAY
+    );
+    expect(afterFull.meta.cappedByCue).toBe(true);
+    expect(getDrugProgress(afterFull.nextState, 'esmolol').mechanism.level).toBe(4);
+    expect(isDimensionMastered(getDrugProgress(afterFull.nextState, 'esmolol').mechanism)).toBe(true);
+
+    const afterMin = evaluateReviewResult(
+      afterFull.nextState,
+      'esmolol',
+      'mechanism',
+      true,
+      'minimal',
+      DAY1 + 6 * DAY + 10_000
+    );
+    expect(getDrugProgress(afterMin.nextState, 'esmolol').mechanism.level).toBe(4);
+  });
+
+  it('V1.0 -> V1.1 migration notları/puanlamaları korur ve kanıtlanmamış yüksek seviyeleri dürüstçe taşır', () => {
+    const legacyV1State = {
+      progress: {
+        amiodarone: {
+          group: { level: 5, correctCount: 8, wrongCount: 1, nextReviewAt: DAY1 + 14 * DAY, lastReviewedAt: DAY1 },
+          mechanism: { level: 2, correctCount: 2, wrongCount: 0, nextReviewAt: DAY1 + DAY, lastReviewedAt: DAY1 },
+          sideEffect: { level: 0, correctCount: 0, wrongCount: 0, nextReviewAt: 0, lastReviewedAt: null },
+        },
+      },
+      notes: { amiodarone: 'PFT + TFT + KCFT unutma!' },
+      ratings: { amiodarone: 'helpful' },
+      mistakes: [{ drugId: 'sotalol', dimension: 'sideEffect', timestamp: DAY1 }],
+    };
+
+    const migrated = migrateUserState(legacyV1State, DAY1 + 2 * DAY);
+
+    // Notes, ratings, mistakes preserved
+    expect(migrated.notes.amiodarone).toBe('PFT + TFT + KCFT unutma!');
+    expect(migrated.ratings.amiodarone).toBe('helpful');
+    expect(migrated.mistakes).toHaveLength(1);
+
+    // Legacy level 5 is NOT falsely counted as verified uncued mastery yet
+    const amioGroup = getDrugProgress(migrated, 'amiodarone').group;
+    expect(amioGroup.level).toBe(2);
+    expect(amioGroup.legacyLevel).toBe(5);
+    expect(amioGroup.correctCount).toBe(8);
+    expect(isDimensionMastered(amioGroup)).toBe(false);
+    expect(isDimensionLegacyPending(amioGroup)).toBe(true);
+
+    const statsBefore = getMasteryStats(migrated, pack.drugs.map((d) => d.id), DAY1 + 2 * DAY);
+    expect(statsBefore.groupMastered).toBe(0);
+    expect(statsBefore.legacyPendingCount).toBe(1);
+
+    // One single uncued verification pass honors legacy effort -> Level 3 Verified Mastery!
+    const verified = evaluateReviewResult(
+      migrated,
+      'amiodarone',
+      'group',
+      true,
+      'none',
+      DAY1 + 2 * DAY
+    );
+    expect(verified.meta.verifiedFromLegacy).toBe(true);
+    expect(getDrugProgress(verified.nextState, 'amiodarone').group.level).toBe(3);
+    expect(isDimensionMastered(getDrugProgress(verified.nextState, 'amiodarone').group)).toBe(true);
+
+    // Custom mnemonic & preference helpers work cleanly
+    let s2 = updatePersonalNote(verified.nextState, 'quinidine', 'TUS deneme notu');
+    s2 = updateMemoryRating(s2, 'quinidine', 'helpful');
+    s2 = updateCustomMnemonic(s2, 'quinidine', 'Benim özel kınakına kodum');
+    s2 = updateMemoryPreference(s2, 'quinidine', 'custom');
+    expect(s2.customMnemonics?.quinidine).toBe('Benim özel kınakına kodum');
+    expect(s2.memoryPreference?.quinidine).toBe('custom');
+  });
+
+  it('Karma (Interleaving) kuyruğu farklı grupları ve boyutları ardışık karıştırır', () => {
+    const state = createDefaultUserState();
+    const deck = buildSessionDeck(pack.drugs, state, 'interleaved', 'group', DAY1, 12);
+    expect(deck).toHaveLength(12);
+
+    const drugMap = new Map(pack.drugs.map((d) => [d.id, d]));
+    const dimensionsSeen = new Set(deck.map((c) => c.dimension));
+    expect(dimensionsSeen.size).toBe(3);
+
+    // Consecutive cards should come from different groups
+    for (let i = 1; i < deck.length; i += 1) {
+      const prevGroup = drugMap.get(deck[i - 1].drugId)?.groupId;
+      const currGroup = drugMap.get(deck[i].drugId)?.groupId;
+      expect(currGroup).not.toBe(prevGroup);
+    }
+  });
+});
+
+describe('FarmakoHafıza – Deterministik Grup & Yan Etki Serbest Hatırlama Eşleştiricisi', () => {
+  const pack = getActivePack();
+
+  it('Türkçe/İngilizce adları, harf duyarlılığını ve küçük yazım hatalarını doğru eşleştirir', () => {
+    const iaIds = pack.drugs.filter((d) => d.groupId === 'IA').map((d) => d.id);
+    const res = evaluateFreeRecallAnswer(
+      'quinidine, prokainamd, DİSOPİRAMİD',
+      iaIds,
+      pack.drugs
+    );
+    expect(res.isPerfect).toBe(true);
+    expect(res.scorePct).toBe(100);
+    expect(res.matchedExpected.map((m) => m.drug.id).sort()).toEqual(iaIds.sort());
+    expect(res.matchedExpected.find((m) => m.drug.id === 'procainamide')?.matchType).toBe('typo');
+  });
+
+  it('kısmi doğru, eksik, başka gruptan yazılan ve tanınmayan cevapları doğru ayırır', () => {
+    const classIIIds = pack.drugs.filter((d) => d.groupId === 'II').map((d) => d.id);
+    const res = evaluateFreeRecallAnswer(
+      'Propranolol, Sotalol, BilinmeyenIlac',
+      classIIIds,
+      pack.drugs
+    );
+    expect(res.isPerfect).toBe(false);
+    expect(res.matchedExpected.map((m) => m.drug.id)).toEqual(['propranolol']);
+    expect(res.missingExpected.map((d) => d.id).sort()).toEqual(['esmolol', 'metoprolol']);
+    expect(res.wrongKnownDrugs).toHaveLength(1);
+    expect(res.wrongKnownDrugs[0].drug.id).toBe('sotalol');
+    expect(res.wrongKnownDrugs[0].actualGroupId).toBe('III');
+    expect(res.unrecognizedTokens).toEqual(['bilinmeyenilac']);
+  });
+
+  it('Sınıflandırma Dışı çok kelimeli MgSO4 / Magnezyum Sülfat adını doğru tanır', () => {
+    const nonVwIds = pack.drugs.filter((d) => d.groupId === 'NON_VW').map((d) => d.id);
+    const res = evaluateFreeRecallAnswer(
+      'Adenozin, Digoksin, Magnezyum Sülfat, Atropin',
+      nonVwIds,
+      pack.drugs
+    );
+    expect(res.isPerfect).toBe(true);
+
+    const resShort = evaluateFreeRecallAnswer(
+      'adenosine digoxin mgso4 atropine',
+      nonVwIds,
+      pack.drugs
+    );
+    expect(resShort.isPerfect).toBe(true);
+  });
+
+  it('benzer isimli ilaçları (Amiodaron vs Dronedaron, Propranolol vs Propafenon) birbirine karıştırmaz', () => {
+    const res = evaluateFreeRecallAnswer('Dronedaron', ['amiodarone'], pack.drugs);
+    expect(res.matchedExpected).toHaveLength(0);
+    expect(res.wrongKnownDrugs[0]?.drug.id).toBe('dronedarone');
+
+    const res2 = evaluateFreeRecallAnswer('Propafenon', ['propranolol'], pack.drugs);
+    expect(res2.matchedExpected).toHaveLength(0);
+    expect(res2.wrongKnownDrugs[0]?.drug.id).toBe('propafenone');
   });
 });

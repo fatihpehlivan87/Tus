@@ -13,21 +13,29 @@ import {
   X,
   Sun,
   Moon,
+  ShieldCheck,
 } from 'lucide-react';
 import { getActivePack, TOPIC_PACKS } from './data/packRegistry';
 import {
+  Drug,
   GroupId,
   MasteryDimension,
+  MemoryChoice,
   MemoryRating,
   UserState,
 } from './types/pharmacology';
 import { searchDrugs } from './utils/search';
 import {
+  evaluateReviewResult,
   getDrugProgress,
-  getDueReviewCount,
+  getMasteryStats,
+  isDimensionMastered,
   loadUserState,
-  recordReviewResult,
+  recordGroupRecallResult,
+  ReviewOutcomeMeta,
   saveUserState,
+  updateCustomMnemonic,
+  updateMemoryPreference,
   updateMemoryRating,
   updatePersonalNote,
 } from './utils/storage';
@@ -47,6 +55,14 @@ const ACCENT_BADGE: Record<string, string> = {
   rose: 'bg-rose-100 text-rose-800 border-rose-200',
   slate: 'bg-slate-200 text-slate-800 border-slate-300',
 };
+
+function getCardMemoryText(drug: Drug, userState: UserState): string {
+  const pref = userState.memoryPreference?.[drug.id] ?? 'primary';
+  const custom = userState.customMnemonics?.[drug.id]?.trim();
+  if (pref === 'custom' && custom) return custom;
+  if (pref === 'alternative' && drug.alternativeMemory) return drug.alternativeMemory;
+  return drug.phoneticHook.cue;
+}
 
 export function App() {
   const [packId, setPackId] = useState(TOPIC_PACKS[0].id);
@@ -86,39 +102,40 @@ export function App() {
     [pack.drugs, selectedDrugId]
   );
 
-  const stats = useMemo(() => {
-    const total = pack.drugs.length;
-    let groupMastered = 0;
-    let mechMastered = 0;
-    let seMastered = 0;
-    for (const d of pack.drugs) {
-      const p = getDrugProgress(userState, d.id);
-      if (p.group.level >= 3) groupMastered += 1;
-      if (p.mechanism.level >= 3) mechMastered += 1;
-      if (p.sideEffect.level >= 3) seMastered += 1;
-    }
-    const dueCount = getDueReviewCount(
-      userState,
-      pack.drugs.map((d) => d.id)
-    );
-    return {
-      total,
-      groupMastered,
-      mechMastered,
-      seMastered,
-      dueCount,
-      mistakeCount: userState.mistakes.length,
-    };
-  }, [pack.drugs, userState]);
+  // Single source of truth for honest uncued mastery counters
+  const stats = useMemo(
+    () =>
+      getMasteryStats(
+        userState,
+        pack.drugs.map((d) => d.id)
+      ),
+    [pack.drugs, userState]
+  );
 
   const handleRecordReview = (
     drugId: string,
     dimension: MasteryDimension,
     remembered: boolean,
     cueLevel: 'none' | 'minimal' | 'full'
+  ): ReviewOutcomeMeta => {
+    const result = evaluateReviewResult(
+      userState,
+      drugId,
+      dimension,
+      remembered,
+      cueLevel
+    );
+    setUserState(result.nextState);
+    return result.meta;
+  };
+
+  const handleRecordGroupRecall = (
+    groupId: GroupId,
+    scorePct: number,
+    isPerfect: boolean
   ) => {
     setUserState((prev) =>
-      recordReviewResult(prev, drugId, dimension, remembered, cueLevel)
+      recordGroupRecallResult(prev, groupId, scorePct, isPerfect)
     );
   };
 
@@ -128,6 +145,14 @@ export function App() {
 
   const handleRatingChange = (drugId: string, rating: MemoryRating) => {
     setUserState((prev) => updateMemoryRating(prev, drugId, rating));
+  };
+
+  const handleCustomMnemonicChange = (drugId: string, mnemonic: string) => {
+    setUserState((prev) => updateCustomMnemonic(prev, drugId, mnemonic));
+  };
+
+  const handleMemoryChoiceChange = (drugId: string, choice: MemoryChoice) => {
+    setUserState((prev) => updateMemoryPreference(prev, drugId, choice));
   };
 
   const selectedGroupObj =
@@ -155,17 +180,37 @@ export function App() {
               </div>
             </div>
 
-            {/* Compact Progress Pills */}
+            {/* Compact Honest Uncued Mastery Pills */}
             <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
-              <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+              <span
+                className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200 inline-flex items-center gap-1"
+                title="İpucusuz kanıtlanmış Grup ustalığı (Seviye 3–5)"
+              >
+                <ShieldCheck className="w-3 h-3 text-emerald-600" />
                 Grup: {stats.groupMastered}/{stats.total}
               </span>
-              <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+              <span
+                className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200"
+                title="İpucusuz kanıtlanmış Mekanizma ustalığı (Seviye 3–5)"
+              >
                 Mek: {stats.mechMastered}/{stats.total}
               </span>
-              <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+              <span
+                className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200"
+                title="İpucusuz kanıtlanmış Yan Etki ustalığı (Seviye 3–5)"
+              >
                 Yan Etki: {stats.seMastered}/{stats.total}
               </span>
+              {stats.legacyPendingCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('recall')}
+                  className="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-200 hover:bg-amber-200 transition-colors"
+                  title="V1.0 geçmişinden taşınan ve 1 ipucusuz doğrulama bekleyen kayıtlar"
+                >
+                  Doğrula: {stats.legacyPendingCount}
+                </button>
+              )}
               {stats.mistakeCount > 0 && (
                 <button
                   type="button"
@@ -249,13 +294,15 @@ export function App() {
                   {pack.memoryFramework.summary}
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => setActiveTab('visuals')}
-                className="px-4 py-2.5 rounded-xl bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm hover:bg-amber-300 transition-colors shrink-0"
-              >
-                Santral Haritasını Aç →
-              </button>
+              <div className="flex flex-wrap gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('visuals')}
+                  className="px-4 py-2.5 rounded-xl bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm hover:bg-amber-300 transition-colors"
+                >
+                  6 Görsel Sahne →
+                </button>
+              </div>
             </div>
 
             {/* Search & Group Filter */}
@@ -266,7 +313,7 @@ export function App() {
                   type="text"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="İlaç, grup, hece (-olol, propa), mekanizma veya yan etki (lupus, tdp, kabızlık, ksantopsi) ara..."
+                  placeholder="İlaç, grup, kök (-olol, -cain-), mekanizma veya yan etki (lupus, tdp, kabızlık, ksantopsi, wpw) ara..."
                   className="w-full pl-10 pr-9 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
                 {query && (
@@ -310,9 +357,9 @@ export function App() {
               </div>
             </div>
 
-            {/* Selected Group Rule Card (Group first, then drug exceptions!) */}
+            {/* Selected Group Memory Scene Card (Group First -> All Members Together!) */}
             {selectedGroupObj && (
-              <div className="bg-indigo-50 border border-indigo-200 rounded-xl p-4 space-y-2">
+              <div className="bg-indigo-50 border border-indigo-200 rounded-xl p-4 space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h2 className="text-base font-extrabold text-indigo-950">
                     {selectedGroupObj.name}
@@ -321,9 +368,25 @@ export function App() {
                     {selectedGroupObj.ekgEffect}
                   </span>
                 </div>
-                <p className="text-sm text-indigo-900">{selectedGroupObj.coreRule}</p>
-                <div className="text-xs bg-white/80 border border-indigo-200 rounded-lg p-2.5 text-indigo-950">
-                  <strong>Hafıza Çapası:</strong> {selectedGroupObj.memoryAnchor}
+                <p className="text-xs sm:text-sm text-indigo-900">{selectedGroupObj.coreRule}</p>
+                <div className="bg-white border border-indigo-200 rounded-lg p-3 space-y-1.5">
+                  <div className="text-xs font-bold text-indigo-800 flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                    Grup Mikro-Sahnesi: {selectedGroupObj.groupMemoryScene.title}
+                  </div>
+                  <p className="text-xs sm:text-sm text-slate-800 leading-relaxed">
+                    {selectedGroupObj.groupMemoryScene.story}
+                  </p>
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    {selectedGroupObj.groupMemoryScene.memberCues.map((cue, idx) => (
+                      <span
+                        key={idx}
+                        className="text-[11px] px-2 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-950 font-medium"
+                      >
+                        {cue}
+                      </span>
+                    ))}
+                  </div>
                 </div>
               </div>
             )}
@@ -373,17 +436,18 @@ export function App() {
 
                         {drug.realStem && (
                           <div className="text-[11px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-md px-2 py-1">
-                            Kök: <span className="font-mono">{drug.realStem.stem}</span>
+                            Resmi Kök: <span className="font-mono">{drug.realStem.stem}</span>
                             {drug.realStem.isException && ' (İstisna!)'}
                           </div>
                         )}
 
-                        <div className="bg-amber-50/80 border border-amber-200 rounded-lg p-2.5">
+                        {/* Layer 1 Preview: Memory Hook */}
+                        <div className="bg-amber-50 border border-amber-200 rounded-lg p-2.5">
                           <div className="text-[10px] font-bold uppercase text-amber-800 mb-0.5">
-                            Hafıza Bağlantısı
+                            Hızlı Hatırlama
                           </div>
                           <p className="text-xs font-semibold text-amber-950 leading-snug">
-                            {drug.phoneticHook.cue}
+                            {getCardMemoryText(drug, userState)}
                           </p>
                         </div>
 
@@ -415,13 +479,40 @@ export function App() {
                       <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px]">
                         <div className="flex items-center gap-2 text-slate-500">
                           <span title="Grup ustalığı">
-                            G: <strong className="text-slate-800">{prog.group.level}/5</strong>
+                            G:{' '}
+                            <strong
+                              className={
+                                isDimensionMastered(prog.group)
+                                  ? 'text-emerald-600'
+                                  : 'text-slate-800'
+                              }
+                            >
+                              {prog.group.level}/5
+                            </strong>
                           </span>
                           <span title="Mekanizma ustalığı">
-                            M: <strong className="text-slate-800">{prog.mechanism.level}/5</strong>
+                            M:{' '}
+                            <strong
+                              className={
+                                isDimensionMastered(prog.mechanism)
+                                  ? 'text-emerald-600'
+                                  : 'text-slate-800'
+                              }
+                            >
+                              {prog.mechanism.level}/5
+                            </strong>
                           </span>
                           <span title="Yan etki ustalığı">
-                            Y: <strong className="text-slate-800">{prog.sideEffect.level}/5</strong>
+                            Y:{' '}
+                            <strong
+                              className={
+                                isDimensionMastered(prog.sideEffect)
+                                  ? 'text-emerald-600'
+                                  : 'text-slate-800'
+                              }
+                            >
+                              {prog.sideEffect.level}/5
+                            </strong>
                           </span>
                         </div>
                         <span className="font-bold text-indigo-600">İncele →</span>
@@ -436,7 +527,7 @@ export function App() {
                   "{query}" için kayıtlı antiaritmik içeriğinde eşleşme bulunamadı.
                 </p>
                 <p className="text-xs text-slate-500">
-                  Bu sürüm yalnızca doğrulanmış TUS Antiaritmikler (V1.0) paketini içerir; desteklenmeyen konular için uydurma yanıt üretilmez.
+                  Bu sürüm yalnızca doğrulanmış TUS Antiaritmikler (V{pack.version}) paketini içerir; desteklenmeyen konular için uydurma yanıt üretilmez.
                 </p>
               </div>
             )}
@@ -467,6 +558,7 @@ export function App() {
             sideEffectChallenges={pack.sideEffectChallenges}
             userState={userState}
             onRecordReview={handleRecordReview}
+            onRecordGroupRecall={handleRecordGroupRecall}
             onOpenDrug={(id) => setSelectedDrugId(id)}
           />
         )}
@@ -480,7 +572,7 @@ export function App() {
             <span>{pack.disclaimer}</span>
           </div>
           <div className="text-[11px] text-slate-400 shrink-0">
-            %100 Yerel & Çevrimdışı Hazır • JSON Paket Mimarisi
+            %100 Yerel & Çevrimdışı Hazır • V{pack.version}
           </div>
         </div>
       </footer>
@@ -493,10 +585,14 @@ export function App() {
           progress={getDrugProgress(userState, selectedDrug.id)}
           note={userState.notes[selectedDrug.id] ?? ''}
           rating={userState.ratings[selectedDrug.id] ?? null}
+          customMnemonic={userState.customMnemonics?.[selectedDrug.id] ?? ''}
+          memoryChoice={userState.memoryPreference?.[selectedDrug.id] ?? 'primary'}
           references={pack.references}
           onClose={() => setSelectedDrugId(null)}
           onChangeNote={(note) => handleNoteChange(selectedDrug.id, note)}
           onChangeRating={(rating) => handleRatingChange(selectedDrug.id, rating)}
+          onChangeCustomMnemonic={(m) => handleCustomMnemonicChange(selectedDrug.id, m)}
+          onChangeMemoryChoice={(c) => handleMemoryChoiceChange(selectedDrug.id, c)}
         />
       )}
     </div>

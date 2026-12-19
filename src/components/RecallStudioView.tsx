@@ -8,15 +8,30 @@ import {
   AlertTriangle,
   Sparkles,
   Layers,
+  Shuffle,
+  ListChecks,
+  Keyboard,
+  ShieldCheck,
 } from 'lucide-react';
 import {
   Drug,
   DrugGroup,
+  GroupId,
   MasteryDimension,
   SideEffectChallenge,
   UserState,
 } from '../types/pharmacology';
-import { getDrugProgress } from '../utils/storage';
+import {
+  getDrugProgress,
+  isDimensionLegacyPending,
+  isDimensionMastered,
+  ReviewOutcomeMeta,
+} from '../utils/storage';
+import {
+  evaluateFreeRecallAnswer,
+  FreeRecallEvaluation,
+} from '../utils/recallMatcher';
+import { buildSessionDeck, QueueMode, SessionCard } from '../utils/recallQueue';
 
 interface RecallStudioViewProps {
   drugs: Drug[];
@@ -28,13 +43,18 @@ interface RecallStudioViewProps {
     dimension: MasteryDimension,
     remembered: boolean,
     cueLevel: 'none' | 'minimal' | 'full'
+  ) => ReviewOutcomeMeta;
+  onRecordGroupRecall: (
+    groupId: GroupId,
+    scorePct: number,
+    isPerfect: boolean
   ) => void;
   onOpenDrug: (drugId: string) => void;
 }
 
-type StudioMode = 'progressive' | 'side-effect-quiz';
-type QueueMode = 'all' | 'due' | 'mistakes';
+type StudioMode = 'progressive' | 'group-free-recall' | 'side-effect-quiz';
 type CueLevel = 'full' | 'minimal' | 'none';
+type SideEffectInputMode = 'select' | 'type';
 
 const DIMENSION_LABELS: Record<MasteryDimension, string> = {
   group: 'Grup & Sınıflandırma',
@@ -42,72 +62,146 @@ const DIMENSION_LABELS: Record<MasteryDimension, string> = {
   sideEffect: 'Önemli Yan Etkiler & Tuzak',
 };
 
+function getDisplayedMemoryCue(drug: Drug, userState: UserState): string {
+  const pref = userState.memoryPreference?.[drug.id] ?? 'primary';
+  const custom = userState.customMnemonics?.[drug.id]?.trim();
+  if (pref === 'custom' && custom) return custom;
+  if (pref === 'alternative' && drug.alternativeMemory) return drug.alternativeMemory;
+  return drug.phoneticHook.cue;
+}
+
 export const RecallStudioView: React.FC<RecallStudioViewProps> = ({
   drugs,
   groups,
   sideEffectChallenges,
   userState,
   onRecordReview,
+  onRecordGroupRecall,
   onOpenDrug,
 }) => {
   const [studioMode, setStudioMode] = useState<StudioMode>('progressive');
   const [queueMode, setQueueMode] = useState<QueueMode>('all');
   const [dimension, setDimension] = useState<MasteryDimension>('group');
-  const [cueLevel, setCueLevel] = useState<CueLevel>('minimal');
+  const [cueLevel, setCueLevel] = useState<CueLevel>('none');
+
+  // Stable session deck snapshot — prevents queue-skipping bug when userState updates!
+  const [sessionDeck, setSessionDeck] = useState<SessionCard[]>(() =>
+    buildSessionDeck(drugs, userState, 'all', 'group')
+  );
   const [cardIndex, setCardIndex] = useState(0);
+  const [sessionStats, setSessionStats] = useState({ correct: 0, wrong: 0 });
+  const [lastFeedback, setLastFeedback] = useState<string | null>(null);
   const [userAttempt, setUserAttempt] = useState('');
   const [showAnswer, setShowAnswer] = useState(false);
 
-  // Side-effect multi-answer quiz state
+  // Group -> All Members Free Recall state
+  const [activeGroupId, setActiveGroupId] = useState<GroupId>(groups[0]?.id ?? 'IA');
+  const [groupInput, setGroupInput] = useState('');
+  const [groupEval, setGroupEval] = useState<FreeRecallEvaluation | null>(null);
+  const [showGroupSceneHint, setShowGroupSceneHint] = useState(false);
+
+  // Side-effect multi-answer / free-recall quiz state
   const [seIndex, setSeIndex] = useState(0);
+  const [seInputMode, setSeInputMode] = useState<SideEffectInputMode>('select');
   const [selectedSeDrugs, setSelectedSeDrugs] = useState<string[]>([]);
+  const [typedSeAnswer, setTypedSeAnswer] = useState('');
   const [seChecked, setSeChecked] = useState(false);
 
   const groupMap = useMemo(() => new Map(groups.map((g) => [g.id, g])), [groups]);
   const drugMap = useMemo(() => new Map(drugs.map((d) => [d.id, d])), [drugs]);
 
-  const queue = useMemo(() => {
-    const now = Date.now();
-    if (queueMode === 'mistakes') {
-      const mistakeIds = Array.from(
-        new Set(
-          userState.mistakes
-            .filter((m) => m.dimension === dimension)
-            .map((m) => m.drugId)
-        )
-      );
-      return mistakeIds.map((id) => drugMap.get(id)).filter((d): d is Drug => Boolean(d));
-    }
-    if (queueMode === 'due') {
-      return drugs.filter((d) => {
-        const p = getDrugProgress(userState, d.id)[dimension];
-        return p.lastReviewedAt !== null && p.nextReviewAt <= now;
-      });
-    }
-    // Sort by lowest mastery level first so weak items surface naturally
-    return [...drugs].sort((a, b) => {
-      const pa = getDrugProgress(userState, a.id)[dimension].level;
-      const pb = getDrugProgress(userState, b.id)[dimension].level;
-      return pa - pb;
-    });
-  }, [drugs, drugMap, queueMode, dimension, userState]);
+  const rebuildSession = (
+    nextQueueMode: QueueMode,
+    nextDimension: MasteryDimension
+  ) => {
+    setQueueMode(nextQueueMode);
+    setDimension(nextDimension);
+    setSessionDeck(buildSessionDeck(drugs, userState, nextQueueMode, nextDimension));
+    setCardIndex(0);
+    setSessionStats({ correct: 0, wrong: 0 });
+    setLastFeedback(null);
+    setShowAnswer(false);
+    setUserAttempt('');
+  };
 
-  const currentDrug = queue.length > 0 ? queue[cardIndex % queue.length] : null;
+  const sessionDone = sessionDeck.length > 0 && cardIndex >= sessionDeck.length;
+  const activeCard =
+    !sessionDone && sessionDeck.length > 0 ? sessionDeck[cardIndex] : null;
+  const currentDrug = activeCard ? drugMap.get(activeCard.drugId) ?? null : null;
+  const activeDimension: MasteryDimension = activeCard?.dimension ?? dimension;
   const currentGroup = currentDrug ? groupMap.get(currentDrug.groupId) : undefined;
   const currentDimProgress = currentDrug
-    ? getDrugProgress(userState, currentDrug.id)[dimension]
+    ? getDrugProgress(userState, currentDrug.id)[activeDimension]
     : null;
 
   const handleGrade = (remembered: boolean) => {
     if (!currentDrug) return;
-    onRecordReview(currentDrug.id, dimension, remembered, cueLevel);
+    const meta = onRecordReview(
+      currentDrug.id,
+      activeDimension,
+      remembered,
+      cueLevel
+    );
+
+    if (!remembered) {
+      setLastFeedback(
+        `${currentDrug.name} yanlışlar kuyruğuna eklendi (10 dk sonra tekrar).`
+      );
+    } else if (meta.verifiedFromLegacy) {
+      setLastFeedback(
+        `${currentDrug.name} ipucusuz doğrulandı → Kanıtlanmış Ustalık (Seviye 3/5)!`
+      );
+    } else if (meta.blockedBySameDayOrEarly) {
+      setLastFeedback(
+        `${currentDrug.name} ek pratik olarak kaydedildi. Üst ustalık seviyesi vadesi gelmiş farklı günlerde ipucusuz hatırlamayla açılır.`
+      );
+    } else if (meta.cappedByCue) {
+      setLastFeedback(
+        `${currentDrug.name} ipuçlu tekrarlandı (mevcut seviyen korunur; 3–5/5 ustalık için İpucusuz mod gerekir).`
+      );
+    } else {
+      setLastFeedback(`${currentDrug.name} ilerletildi!`);
+    }
+
+    setSessionStats((prev) => ({
+      correct: prev.correct + (remembered ? 1 : 0),
+      wrong: prev.wrong + (remembered ? 0 : 1),
+    }));
     setShowAnswer(false);
     setUserAttempt('');
     setCardIndex((prev) => prev + 1);
   };
 
-  // Multi-answer side effect quiz helpers
-  const activeChallenge = sideEffectChallenges[seIndex % sideEffectChallenges.length];
+  // Group -> All Members Free Recall helpers
+  const selectedGroupObj = groupMap.get(activeGroupId) ?? groups[0];
+  const expectedGroupDrugIds = useMemo(
+    () => drugs.filter((d) => d.groupId === activeGroupId).map((d) => d.id),
+    [drugs, activeGroupId]
+  );
+
+  const handleSelectGroupRecall = (gid: GroupId) => {
+    setActiveGroupId(gid);
+    setGroupInput('');
+    setGroupEval(null);
+    setShowGroupSceneHint(false);
+  };
+
+  const handleCheckGroupRecall = () => {
+    const result = evaluateFreeRecallAnswer(groupInput, expectedGroupDrugIds, drugs);
+    setGroupEval(result);
+    onRecordGroupRecall(activeGroupId, result.scorePct, result.isPerfect);
+  };
+
+  const handleNextGroupRecall = () => {
+    const idx = groups.findIndex((g) => g.id === activeGroupId);
+    const next = groups[(idx + 1) % groups.length];
+    if (next) handleSelectGroupRecall(next.id);
+  };
+
+  // Side-effect challenge helpers (supports BOTH click-select AND pure free-recall typing!)
+  const activeChallenge =
+    sideEffectChallenges[seIndex % sideEffectChallenges.length];
+
   const toggleSeDrug = (id: string) => {
     if (seChecked) return;
     setSelectedSeDrugs((prev) =>
@@ -115,8 +209,8 @@ export const RecallStudioView: React.FC<RecallStudioViewProps> = ({
     );
   };
 
-  const seEvaluation = useMemo(() => {
-    if (!seChecked || !activeChallenge) return null;
+  const seSelectEvaluation = useMemo(() => {
+    if (!seChecked || !activeChallenge || seInputMode !== 'select') return null;
     const expected = new Set(activeChallenge.acceptedDrugIds);
     const chosen = new Set(selectedSeDrugs);
     const correctSelected = selectedSeDrugs.filter((id) => expected.has(id));
@@ -124,47 +218,75 @@ export const RecallStudioView: React.FC<RecallStudioViewProps> = ({
     const missed = activeChallenge.acceptedDrugIds.filter((id) => !chosen.has(id));
     const isExact = wrongSelected.length === 0 && missed.length === 0;
     return { correctSelected, wrongSelected, missed, isExact };
-  }, [seChecked, activeChallenge, selectedSeDrugs]);
+  }, [seChecked, activeChallenge, selectedSeDrugs, seInputMode]);
+
+  const seTypedEvaluation = useMemo(() => {
+    if (!seChecked || !activeChallenge || seInputMode !== 'type') return null;
+    return evaluateFreeRecallAnswer(
+      typedSeAnswer,
+      activeChallenge.acceptedDrugIds,
+      drugs
+    );
+  }, [seChecked, activeChallenge, typedSeAnswer, seInputMode, drugs]);
 
   const handleNextChallenge = () => {
     setSeIndex((prev) => (prev + 1) % sideEffectChallenges.length);
     setSelectedSeDrugs([]);
+    setTypedSeAnswer('');
     setSeChecked(false);
   };
 
+  const mistakesForDimCount = userState.mistakes.filter(
+    (m) => m.dimension === dimension
+  ).length;
+
   return (
     <div className="space-y-4">
-      {/* Mode switcher */}
-      <div className="bg-white border border-slate-200 rounded-xl p-2 flex flex-col sm:flex-row gap-2">
+      {/* Mode switcher (3 focused recall modes) */}
+      <div className="bg-white border border-slate-200 rounded-xl p-2 grid grid-cols-1 sm:grid-cols-3 gap-2">
         <button
           type="button"
           onClick={() => setStudioMode('progressive')}
-          className={`flex-1 py-2.5 px-4 rounded-lg text-sm font-bold flex items-center justify-center gap-2 transition-colors ${
+          className={`py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-colors ${
             studioMode === 'progressive'
               ? 'bg-indigo-600 text-white'
               : 'text-slate-700 hover:bg-slate-100'
           }`}
         >
-          <Brain className="w-4 h-4" />
-          Aşamalı Aktif Hatırlama & SRS
+          <Brain className="w-4 h-4 shrink-0" />
+          Aşamalı SRS & Karma Tekrar
+        </button>
+        <button
+          type="button"
+          onClick={() => setStudioMode('group-free-recall')}
+          className={`py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-colors ${
+            studioMode === 'group-free-recall'
+              ? 'bg-indigo-600 text-white'
+              : 'text-slate-700 hover:bg-slate-100'
+          }`}
+        >
+          <ListChecks className="w-4 h-4 shrink-0" />
+          Grup → Tüm Üyeler (Yaz)
         </button>
         <button
           type="button"
           onClick={() => setStudioMode('side-effect-quiz')}
-          className={`flex-1 py-2.5 px-4 rounded-lg text-sm font-bold flex items-center justify-center gap-2 transition-colors ${
+          className={`py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-colors ${
             studioMode === 'side-effect-quiz'
               ? 'bg-indigo-600 text-white'
               : 'text-slate-700 hover:bg-slate-100'
           }`}
         >
-          <Layers className="w-4 h-4" />
-          Yan Etkiden İlaç Bulma (Çoklu Cevaplı)
+          <Layers className="w-4 h-4 shrink-0" />
+          Yan Etkiden İlaç Bulma
         </button>
       </div>
 
-      {studioMode === 'progressive' ? (
+      {/* =================================================================== */}
+      {/* MODE 1: PROGRESSIVE SRS & INTERLEAVING                              */}
+      {/* =================================================================== */}
+      {studioMode === 'progressive' && (
         <div className="space-y-4">
-          {/* Controls */}
           <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               {/* Queue filter */}
@@ -175,26 +297,23 @@ export const RecallStudioView: React.FC<RecallStudioViewProps> = ({
                 <div className="flex flex-wrap gap-1.5">
                   {(
                     [
-                      ['all', 'Tümü (Zayıftan Başla)'],
-                      ['due', 'Tekrar Zamanı (SRS)'],
-                      ['mistakes', `Yanlışlar (${userState.mistakes.filter((m) => m.dimension === dimension).length})`],
+                      ['all', 'Tümü (Zayıftan)'],
+                      ['interleaved', 'Karma (Interleaving)'],
+                      ['due', 'Vadesi Gelen'],
+                      ['mistakes', `Yanlışlar (${mistakesForDimCount})`],
                     ] as [QueueMode, string][]
                   ).map(([mode, label]) => (
                     <button
                       key={mode}
                       type="button"
-                      onClick={() => {
-                        setQueueMode(mode);
-                        setCardIndex(0);
-                        setShowAnswer(false);
-                        setUserAttempt('');
-                      }}
-                      className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
+                      onClick={() => rebuildSession(mode, dimension)}
+                      className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors inline-flex items-center gap-1 ${
                         queueMode === mode
                           ? 'bg-slate-900 text-white border-slate-900'
                           : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
                       }`}
                     >
+                      {mode === 'interleaved' && <Shuffle className="w-3 h-3" />}
                       {label}
                     </button>
                   ))}
@@ -204,21 +323,17 @@ export const RecallStudioView: React.FC<RecallStudioViewProps> = ({
               {/* Dimension selector */}
               <div>
                 <div className="text-[11px] font-bold uppercase text-slate-500 mb-1.5">
-                  Ölçülen Boyut (Ayrı Takip)
+                  Ölçülen Boyut {queueMode === 'interleaved' && '(Karma: 3 Boyut)'}
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {(['group', 'mechanism', 'sideEffect'] as MasteryDimension[]).map((dim) => (
                     <button
                       key={dim}
                       type="button"
-                      onClick={() => {
-                        setDimension(dim);
-                        setCardIndex(0);
-                        setShowAnswer(false);
-                        setUserAttempt('');
-                      }}
-                      className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
-                        dimension === dim
+                      disabled={queueMode === 'interleaved'}
+                      onClick={() => rebuildSession(queueMode, dim)}
+                      className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors disabled:opacity-45 ${
+                        queueMode !== 'interleaved' && dimension === dim
                           ? 'bg-indigo-600 text-white border-indigo-600'
                           : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
                       }`}
@@ -232,14 +347,14 @@ export const RecallStudioView: React.FC<RecallStudioViewProps> = ({
               {/* Progressive Cue Fading */}
               <div>
                 <div className="text-[11px] font-bold uppercase text-slate-500 mb-1.5">
-                  İpucu Seviyesi (Aşamalı Kaldırma)
+                  İpucu Seviyesi (Kademeli Kaldır)
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {(
                     [
-                      ['full', '1. Tam İpucu'],
-                      ['minimal', '2. Az İpucu'],
-                      ['none', '3. İpucusuz (Ustalık)'],
+                      ['full', '1. Tam İpucu (≤1)'],
+                      ['minimal', '2. Az İpucu (≤2)'],
+                      ['none', '3. İpucusuz (Ustalık 3–5)'],
                     ] as [CueLevel, string][]
                   ).map(([level, label]) => (
                     <button
@@ -261,29 +376,87 @@ export const RecallStudioView: React.FC<RecallStudioViewProps> = ({
               </div>
             </div>
 
-            {cueLevel !== 'none' && (
-              <p className="text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
-                <strong>Not:</strong> Gerçek öğrenme ölçütü ipucu olmadan hatırlamaktır. İpuçlu tekrarlarda seviye en fazla {cueLevel === 'full' ? '2/5' : '3/5'} olur; tam ustalık (4–5/5) için <strong>İpucusuz</strong> modda hatırlamalısınız.
-              </p>
-            )}
+            <p className="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
+              <strong>Dürüst Ustalık Kuralı:</strong> Gerçek ustalık (3–5/5) yalnızca <strong>farklı günlerde</strong>, vadesi gelmiş aralıklı tekrarlarda ve <strong>İpucusuz</strong> hatırlamayla kazanılır. İpuçlu tekrar mevcut yüksek seviyeni asla düşürmez; aynı gün içindeki ek tekrarlar ise yapay ustalık şişirmez.
+            </p>
           </div>
 
-          {/* Active Card */}
-          {currentDrug && currentGroup && currentDimProgress ? (
+          {lastFeedback && (
+            <div className="bg-indigo-50 border border-indigo-200 text-indigo-900 rounded-xl px-4 py-2.5 text-xs font-semibold flex items-center justify-between gap-2">
+              <span>{lastFeedback}</span>
+              <button
+                type="button"
+                onClick={() => setLastFeedback(null)}
+                className="text-indigo-700 hover:underline shrink-0"
+              >
+                Gizle
+              </button>
+            </div>
+          )}
+
+          {/* Session Completed Summary */}
+          {sessionDone ? (
+            <div className="bg-white border border-slate-200 rounded-2xl p-8 text-center space-y-3">
+              <CheckCircle2 className="w-10 h-10 text-emerald-500 mx-auto" />
+              <h3 className="text-lg font-bold text-slate-900">
+                Oturum Tamamlandı! ({sessionDeck.length} Kart)
+              </h3>
+              <p className="text-sm text-slate-600">
+                Doğru: <strong className="text-emerald-700">{sessionStats.correct}</strong> • Tekrar Gerekli:{' '}
+                <strong className="text-rose-700">{sessionStats.wrong}</strong>
+              </p>
+              <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => rebuildSession(queueMode, dimension)}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700"
+                >
+                  <RotateCcw className="w-4 h-4" />
+                  Yeni Oturum Başlat
+                </button>
+                <button
+                  type="button"
+                  onClick={() => rebuildSession('interleaved', dimension)}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800"
+                >
+                  <Shuffle className="w-4 h-4" />
+                  Karma (Interleaving) Başlat
+                </button>
+              </div>
+            </div>
+          ) : currentDrug && currentGroup && currentDimProgress ? (
             <div className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-800">
-                  {DIMENSION_LABELS[dimension]}
-                </span>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-800">
+                    {DIMENSION_LABELS[activeDimension]}
+                  </span>
+                  {queueMode === 'interleaved' && (
+                    <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-violet-100 text-violet-800">
+                      Karma Oturum
+                    </span>
+                  )}
+                  {isDimensionMastered(currentDimProgress) && (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">
+                      <ShieldCheck className="w-3.5 h-3.5" />
+                      İpucusuz Kanıtlı
+                    </span>
+                  )}
+                  {isDimensionLegacyPending(currentDimProgress) && (
+                    <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900">
+                      V1.0 Geçmişi (1 İpucusuz Doğrulama Bekliyor)
+                    </span>
+                  )}
+                </div>
                 <span className="text-xs font-semibold text-slate-500">
-                  Kart {(cardIndex % queue.length) + 1} / {queue.length} • Mevcut Ustalık:{' '}
+                  Kart {cardIndex + 1} / {sessionDeck.length} • Seviye:{' '}
                   <strong className="text-slate-800">{currentDimProgress.level}/5</strong>
                 </span>
               </div>
 
               <div className="text-center py-2 space-y-2">
                 <div className="text-xs uppercase tracking-wider text-slate-400 font-semibold">
-                  Bu ilacın {DIMENSION_LABELS[dimension].toLowerCase()} bilgisini hatırla:
+                  Bu ilacın {DIMENSION_LABELS[activeDimension].toLowerCase()} bilgisini hatırla:
                 </div>
                 <h3 className="text-3xl font-extrabold text-slate-900">{currentDrug.name}</h3>
                 <div className="text-xs text-slate-500">{currentDrug.englishName}</div>
@@ -294,9 +467,11 @@ export const RecallStudioView: React.FC<RecallStudioViewProps> = ({
                 <div className="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-sm text-amber-950 space-y-1">
                   <div className="flex items-center gap-1.5 text-xs font-bold uppercase text-amber-800">
                     <Sparkles className="w-3.5 h-3.5" />
-                    Tam İpucu (Hafıza Sarayı + Fonetik Kod)
+                    Tam İpucu (Hafıza Bağlantısı + Konum)
                   </div>
-                  <p className="font-semibold">{currentDrug.phoneticHook.cue}</p>
+                  <p className="font-semibold">
+                    {getDisplayedMemoryCue(currentDrug, userState)}
+                  </p>
                   <p className="text-xs text-amber-900">Konum: {currentDrug.palaceLocation}</p>
                 </div>
               )}
@@ -306,14 +481,14 @@ export const RecallStudioView: React.FC<RecallStudioViewProps> = ({
                   <span className="text-xs font-bold uppercase text-slate-500 block mb-0.5">
                     Minimal İpucu
                   </span>
-                  {dimension === 'group' && currentDrug.recallPrompts.groupCue}
-                  {dimension === 'mechanism' && `İstasyon: ${currentGroup.stationName}`}
-                  {dimension === 'sideEffect' && `Sınıf: ${currentDrug.classificationBadge}`}
+                  {activeDimension === 'group' && currentDrug.recallPrompts.groupCue}
+                  {activeDimension === 'mechanism' && `İstasyon: ${currentGroup.stationName}`}
+                  {activeDimension === 'sideEffect' && `Sınıf: ${currentDrug.classificationBadge}`}
                 </div>
               )}
 
               {cueLevel === 'none' && (
-                <div className="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 text-xs font-semibold text-emerald-900 text-center">
+                <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs font-semibold text-emerald-900 text-center">
                   İpucusuz Serbest Hatırlama Modu — Zihninden veya aşağıya yazarak cevapla!
                 </div>
               )}
@@ -321,16 +496,16 @@ export const RecallStudioView: React.FC<RecallStudioViewProps> = ({
               {/* Free recall input */}
               <div>
                 <label className="block text-xs font-semibold text-slate-600 mb-1">
-                  Aktif Geri Çağırma Alanı (İsteğe bağlı — yazmak hatırlamayı güçlendirir)
+                  Aktif Geri Çağırma Alanı (İsteğe bağlı — yazmak kalıcılığı artırır)
                 </label>
                 <textarea
                   value={userAttempt}
                   onChange={(e) => setUserAttempt(e.target.value)}
                   rows={2}
                   placeholder={
-                    dimension === 'group'
-                      ? 'Örn: Sınıf IA, K+ ve Na+ blokajı...'
-                      : dimension === 'mechanism'
+                    activeDimension === 'group'
+                      ? 'Örn: Sınıf IA, K⁺ ve Na⁺ blokajı...'
+                      : activeDimension === 'mechanism'
                       ? 'Örn: Faz 3 uzar, QT↑...'
                       : 'Örn: Çinkonizm, TdP, digoksin artışı...'
                   }
@@ -350,10 +525,10 @@ export const RecallStudioView: React.FC<RecallStudioViewProps> = ({
               ) : (
                 <div className="space-y-4 border-t border-slate-200 pt-4">
                   {/* Revealed Answer */}
-                  <div className="bg-indigo-50/60 border border-indigo-200 rounded-xl p-4 space-y-2.5">
+                  <div className="bg-indigo-50 border border-indigo-200 rounded-xl p-4 space-y-2.5">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-bold uppercase text-indigo-800">
-                        Doğru Bilgi ({DIMENSION_LABELS[dimension]})
+                        Doğru Bilgi ({DIMENSION_LABELS[activeDimension]})
                       </span>
                       <button
                         type="button"
@@ -364,19 +539,21 @@ export const RecallStudioView: React.FC<RecallStudioViewProps> = ({
                       </button>
                     </div>
 
-                    {dimension === 'group' && (
+                    {activeDimension === 'group' && (
                       <div className="space-y-1 text-sm text-slate-900">
-                        <div className="font-bold text-base">{currentDrug.classificationBadge}</div>
+                        <div className="font-bold text-base">
+                          {currentDrug.classificationBadge}
+                        </div>
                         <p className="text-xs text-slate-700">{currentGroup.coreRule}</p>
                         {currentDrug.realStem && (
                           <p className="text-xs text-emerald-800 font-medium">
-                            Gerçek Kök: {currentDrug.realStem.stem} — {currentDrug.realStem.meaning}
+                            Resmi Kök: {currentDrug.realStem.stem} — {currentDrug.realStem.meaning}
                           </p>
                         )}
                       </div>
                     )}
 
-                    {dimension === 'mechanism' && (
+                    {activeDimension === 'mechanism' && (
                       <div className="space-y-1.5 text-sm text-slate-900">
                         <ul className="list-disc pl-4 space-y-1">
                           {currentDrug.mechanisms.map((m, i) => (
@@ -389,7 +566,7 @@ export const RecallStudioView: React.FC<RecallStudioViewProps> = ({
                       </div>
                     )}
 
-                    {dimension === 'sideEffect' && (
+                    {activeDimension === 'sideEffect' && (
                       <div className="space-y-2 text-sm text-slate-900">
                         <ul className="list-disc pl-4 space-y-1">
                           {currentDrug.keySideEffects.map((s, i) => (
@@ -403,7 +580,8 @@ export const RecallStudioView: React.FC<RecallStudioViewProps> = ({
                     )}
 
                     <div className="text-xs text-amber-950 bg-amber-50 border border-amber-200 rounded-lg p-2.5">
-                      <strong>Hafıza Bağlantısı:</strong> {currentDrug.phoneticHook.cue}
+                      <strong>Hafıza Bağlantısı:</strong>{' '}
+                      {getDisplayedMemoryCue(currentDrug, userState)}
                     </div>
                   </div>
 
@@ -423,7 +601,7 @@ export const RecallStudioView: React.FC<RecallStudioViewProps> = ({
                       className="py-3 px-4 rounded-xl bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-700 transition-colors flex items-center justify-center gap-2"
                     >
                       <CheckCircle2 className="w-4 h-4" />
-                      Doğru Hatırladım (SRS İlerlet)
+                      Doğru Hatırladım (Kaydet)
                     </button>
                   </div>
                 </div>
@@ -435,27 +613,256 @@ export const RecallStudioView: React.FC<RecallStudioViewProps> = ({
               <h3 className="text-base font-bold text-slate-900">
                 {queueMode === 'mistakes'
                   ? 'Bu boyutta bekleyen yanlış kartın yok!'
-                  : 'Şu an tekrar zamanı gelmiş (vadesi dolmuş) kart yok!'}
+                  : 'Şu an vadesi dolmuş tekrar kartı yok!'}
               </h3>
               <p className="text-sm text-slate-600">
-                "Tümü (Zayıftan Başla)" kuyruğuna geçerek yeni kartlar çalışabilir veya İpucusuz modda pekiştirme yapabilirsin.
+                "Karma (Interleaving)" veya "Tümü (Zayıftan)" kuyruğu ile yeni kartlar çalışabilirsin.
               </p>
               <button
                 type="button"
-                onClick={() => setQueueMode('all')}
+                onClick={() => rebuildSession('interleaved', dimension)}
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700"
               >
-                <RotateCcw className="w-4 h-4" />
-                Tüm Kartlara Geç
+                <Shuffle className="w-4 h-4" />
+                Karma Oturum Başlat
               </button>
             </div>
           )}
         </div>
-      ) : (
-        /* Multi-Answer Side Effect -> Drug Challenge */
-        activeChallenge && (
-          <div className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 space-y-5">
+      )}
+
+      {/* =================================================================== */}
+      {/* MODE 2: GROUP -> ALL MEMBERS FREE RECALL (DETERMINISTIC)            */}
+      {/* =================================================================== */}
+      {studioMode === 'group-free-recall' && selectedGroupObj && (
+        <div className="space-y-4">
+          <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3">
+            <div className="text-xs font-bold uppercase text-slate-500">
+              Test Etmek İstediğin Grubu Seç (7 Grup • 21 İlaç)
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {groups.map((g) => {
+                const rec = userState.groupRecall?.[g.id];
+                const memberCount = drugs.filter((d) => d.groupId === g.id).length;
+                return (
+                  <button
+                    key={g.id}
+                    type="button"
+                    onClick={() => handleSelectGroupRecall(g.id)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors ${
+                      activeGroupId === g.id
+                        ? 'bg-indigo-600 text-white border-indigo-600'
+                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                    }`}
+                  >
+                    {g.shortName} ({memberCount})
+                    {rec && rec.perfectCount > 0 && ' ✓'}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">
+                İpucusuz Grup Hatırlama • {expectedGroupDrugIds.length} İlaç
+              </span>
+              <span className="text-xs font-semibold text-slate-500">
+                {selectedGroupObj.stationName}
+              </span>
+            </div>
+
+            <div className="space-y-1">
+              <h3 className="text-xl font-extrabold text-slate-900">
+                {selectedGroupObj.name}
+              </h3>
+              <p className="text-sm text-slate-600">
+                Bu grupta yer alan <strong>{expectedGroupDrugIds.length} ilacın tamamını</strong> ipucu olmadan yaz (Türkçe veya İngilizce adlar, küçük yazım farkları tolere edilir; virgül, boşluk veya yeni satırla ayırabilirsin).
+              </p>
+            </div>
+
+            {!groupEval && (
+              <div>
+                <button
+                  type="button"
+                  onClick={() => setShowGroupSceneHint((prev) => !prev)}
+                  className="text-xs font-semibold text-amber-700 hover:underline inline-flex items-center gap-1"
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  {showGroupSceneHint
+                    ? 'Sahne ipucunu gizle'
+                    : 'Takıldın mı? Grup mikro-sahne başlığını gör'}
+                </button>
+                {showGroupSceneHint && (
+                  <div className="mt-2 bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs text-amber-950">
+                    <strong>Sahne İpucu:</strong> {selectedGroupObj.groupMemoryScene.title}
+                  </div>
+                )}
+              </div>
+            )}
+
+            <textarea
+              value={groupInput}
+              onChange={(e) => setGroupInput(e.target.value)}
+              disabled={Boolean(groupEval)}
+              rows={3}
+              placeholder="Örn: Kinidin, Prokainamid, Disopiramid"
+              className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-base sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:opacity-70"
+            />
+
+            {!groupEval ? (
+              <button
+                type="button"
+                disabled={!groupInput.trim()}
+                onClick={handleCheckGroupRecall}
+                className="w-full py-3 rounded-xl bg-slate-900 text-white font-bold text-sm hover:bg-slate-800 disabled:opacity-40 transition-colors"
+              >
+                Yanıtı Değerlendir (Deterministik Eşleştirme)
+              </button>
+            ) : (
+              <div className="space-y-4 border-t border-slate-200 pt-4">
+                <div
+                  className={`rounded-xl p-4 border ${
+                    groupEval.isPerfect
+                      ? 'bg-emerald-50 border-emerald-200 text-emerald-950'
+                      : 'bg-amber-50 border-amber-200 text-amber-950'
+                  }`}
+                >
+                  <div className="font-bold text-sm flex items-center gap-2">
+                    {groupEval.isPerfect ? (
+                      <>
+                        <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+                        Kusursuz! {selectedGroupObj.shortName} üyelerinin tamamını (%100) eksiksiz hatırladın!
+                      </>
+                    ) : (
+                      <>
+                        <AlertTriangle className="w-5 h-5 text-amber-600" />
+                        Kapsama: %{groupEval.scorePct} • Doğru: {groupEval.matchedExpected.length}/{expectedGroupDrugIds.length} • Eksik: {groupEval.missingExpected.length} • Yanlış/Fazla: {groupEval.wrongKnownDrugs.length + groupEval.unrecognizedTokens.length}
+                      </>
+                    )}
+                  </div>
+
+                  {/* Breakdown lists */}
+                  <div className="mt-3 space-y-2.5 text-xs">
+                    {groupEval.matchedExpected.length > 0 && (
+                      <div>
+                        <div className="font-bold text-emerald-800 mb-1">
+                          Doğru Hatırlananlar:
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {groupEval.matchedExpected.map((m) => (
+                            <button
+                              key={m.drug.id}
+                              type="button"
+                              onClick={() => onOpenDrug(m.drug.id)}
+                              className="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 font-semibold hover:bg-emerald-200"
+                            >
+                              ✓ {m.drug.name}
+                              {m.matchType === 'typo' && ' (yazım tolere edildi)'}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {groupEval.missingExpected.length > 0 && (
+                      <div>
+                        <div className="font-bold text-amber-900 mb-1">
+                          Eksik Kalan Üyeler:
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {groupEval.missingExpected.map((d) => (
+                            <button
+                              key={d.id}
+                              type="button"
+                              onClick={() => onOpenDrug(d.id)}
+                              className="px-2.5 py-1 rounded-full bg-amber-100 text-amber-950 border border-amber-400 font-bold hover:bg-amber-200"
+                            >
+                              + {d.name} (Kartı Gör)
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {groupEval.wrongKnownDrugs.length > 0 && (
+                      <div>
+                        <div className="font-bold text-rose-800 mb-1">
+                          Başka Gruptan Yazılan İlaçlar (Karıştırma Uyarısı!):
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {groupEval.wrongKnownDrugs.map((w) => {
+                            const actualG = groupMap.get(w.actualGroupId);
+                            return (
+                              <button
+                                key={w.drug.id}
+                                type="button"
+                                onClick={() => onOpenDrug(w.drug.id)}
+                                className="px-2.5 py-1 rounded-full bg-rose-100 text-rose-900 border border-rose-300 font-semibold"
+                              >
+                                ✗ {w.drug.name} → Aslında {actualG?.shortName ?? w.actualGroupId}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
+                    {groupEval.unrecognizedTokens.length > 0 && (
+                      <div className="text-rose-800">
+                        <strong>Tanınmayan ifadeler:</strong>{' '}
+                        {groupEval.unrecognizedTokens.join(', ')}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Group Memory Scene reinforcement */}
+                <div className="bg-indigo-50 border border-indigo-200 rounded-xl p-4 space-y-2">
+                  <div className="flex items-center gap-1.5 text-xs font-bold uppercase text-indigo-800">
+                    <Sparkles className="w-4 h-4" />
+                    Grup Hafıza Ağı — {selectedGroupObj.groupMemoryScene.title}
+                  </div>
+                  <p className="text-xs sm:text-sm text-indigo-950 leading-relaxed">
+                    {selectedGroupObj.groupMemoryScene.story}
+                  </p>
+                  <ul className="list-disc pl-4 space-y-1 text-xs text-indigo-900">
+                    {selectedGroupObj.groupMemoryScene.memberCues.map((cue, idx) => (
+                      <li key={idx}>{cue}</li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => handleSelectGroupRecall(activeGroupId)}
+                    className="py-2.5 px-4 rounded-xl bg-slate-100 text-slate-800 border border-slate-300 font-bold text-sm hover:bg-slate-200"
+                  >
+                    Aynı Grubu Tekrar Dene
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleNextGroupRecall}
+                    className="py-2.5 px-4 rounded-xl bg-indigo-600 text-white font-bold text-sm hover:bg-indigo-700"
+                  >
+                    Sonraki Gruba Geç →
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* =================================================================== */}
+      {/* MODE 3: SIDE EFFECT -> DRUG (BOTH SELECT AND FREE-RECALL TYPING!)   */}
+      {/* =================================================================== */}
+      {studioMode === 'side-effect-quiz' && activeChallenge && (
+        <div className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span
                 className={`px-2.5 py-1 rounded-full text-xs font-bold ${
                   activeChallenge.isMultiAnswer
@@ -467,123 +874,241 @@ export const RecallStudioView: React.FC<RecallStudioViewProps> = ({
                   ? `Çoklu Doğru Cevap (${activeChallenge.acceptedDrugIds.length} ilaç)`
                   : 'Tekil İmza Yan Etki (1 ilaç)'}
               </span>
-              <span className="text-xs text-slate-500 font-semibold">
-                Soru {(seIndex % sideEffectChallenges.length) + 1} / {sideEffectChallenges.length}
-              </span>
-            </div>
-
-            <div className="space-y-1">
-              <div className="text-xs font-bold uppercase text-rose-600">
-                Klinik Yan Etki / Toksisite Tablosu
+              <div className="inline-flex rounded-lg border border-slate-200 p-0.5 bg-slate-50 text-xs">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSeInputMode('select');
+                    setSeChecked(false);
+                  }}
+                  className={`px-2.5 py-1 rounded-md font-semibold transition-colors ${
+                    seInputMode === 'select'
+                      ? 'bg-slate-900 text-white'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  Seçeneklerden Seç
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSeInputMode('type');
+                    setSeChecked(false);
+                  }}
+                  className={`px-2.5 py-1 rounded-md font-semibold inline-flex items-center gap-1 transition-colors ${
+                    seInputMode === 'type'
+                      ? 'bg-emerald-600 text-white'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  <Keyboard className="w-3.5 h-3.5" />
+                  Seçeneksiz Yaz
+                </button>
               </div>
-              <h3 className="text-xl font-extrabold text-slate-900">
-                {activeChallenge.sideEffect}
-              </h3>
-              <p className="text-sm text-slate-600">{activeChallenge.prompt}</p>
             </div>
+            <span className="text-xs text-slate-500 font-semibold">
+              Soru {(seIndex % sideEffectChallenges.length) + 1} / {sideEffectChallenges.length}
+            </span>
+          </div>
 
-            {/* Selectable Drug Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
-              {drugs.map((drug) => {
-                const isSelected = selectedSeDrugs.includes(drug.id);
-                const isExpected = activeChallenge.acceptedDrugIds.includes(drug.id);
+          <div className="space-y-1">
+            <div className="text-xs font-bold uppercase text-rose-600">
+              Klinik Yan Etki / Kontrendikasyon Tablosu
+            </div>
+            <h3 className="text-xl font-extrabold text-slate-900">
+              {activeChallenge.sideEffect}
+            </h3>
+            <p className="text-sm text-slate-600">{activeChallenge.prompt}</p>
+          </div>
 
-                let style =
-                  'bg-slate-50 text-slate-800 border-slate-200 hover:border-indigo-300';
-                if (!seChecked && isSelected) {
-                  style = 'bg-indigo-600 text-white border-indigo-600 font-bold';
-                } else if (seChecked) {
-                  if (isSelected && isExpected) {
-                    style = 'bg-emerald-600 text-white border-emerald-600 font-bold';
-                  } else if (isSelected && !isExpected) {
-                    style = 'bg-rose-600 text-white border-rose-600 font-bold';
-                  } else if (!isSelected && isExpected) {
-                    style = 'bg-amber-100 text-amber-950 border-amber-400 font-bold';
-                  } else {
-                    style = 'bg-slate-50 text-slate-400 border-slate-100';
+          {seInputMode === 'select' ? (
+            <>
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+                {drugs.map((drug) => {
+                  const isSelected = selectedSeDrugs.includes(drug.id);
+                  const isExpected = activeChallenge.acceptedDrugIds.includes(drug.id);
+
+                  let style =
+                    'bg-slate-50 text-slate-800 border-slate-200 hover:border-indigo-300';
+                  if (!seChecked && isSelected) {
+                    style = 'bg-indigo-600 text-white border-indigo-600 font-bold';
+                  } else if (seChecked) {
+                    if (isSelected && isExpected) {
+                      style = 'bg-emerald-600 text-white border-emerald-600 font-bold';
+                    } else if (isSelected && !isExpected) {
+                      style = 'bg-rose-600 text-white border-rose-600 font-bold';
+                    } else if (!isSelected && isExpected) {
+                      style = 'bg-amber-100 text-amber-950 border-amber-400 font-bold';
+                    } else {
+                      style = 'bg-slate-50 text-slate-400 border-slate-100';
+                    }
                   }
-                }
 
-                return (
-                  <button
-                    key={drug.id}
-                    type="button"
-                    onClick={() => toggleSeDrug(drug.id)}
-                    className={`px-3 py-2 rounded-lg text-xs sm:text-sm border text-left transition-colors ${style}`}
-                  >
-                    {drug.name}
-                  </button>
-                );
-              })}
+                  return (
+                    <button
+                      key={drug.id}
+                      type="button"
+                      onClick={() => toggleSeDrug(drug.id)}
+                      className={`px-3 py-2 rounded-lg text-xs sm:text-sm border text-left transition-colors ${style}`}
+                    >
+                      {drug.name}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {!seChecked && (
+                <button
+                  type="button"
+                  disabled={selectedSeDrugs.length === 0}
+                  onClick={() => setSeChecked(true)}
+                  className="w-full py-3 rounded-xl bg-slate-900 text-white font-bold text-sm hover:bg-slate-800 disabled:opacity-40 transition-colors"
+                >
+                  Seçimleri Kontrol Et ({selectedSeDrugs.length} seçili)
+                </button>
+              )}
+            </>
+          ) : (
+            <div className="space-y-3">
+              <div className="bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2 text-xs text-emerald-900 font-medium">
+                Seçenekler gizli! İlaç adını (veya çoklu soruda tüm ilaç adlarını) doğrudan hafızandan yaz.
+              </div>
+              <textarea
+                value={typedSeAnswer}
+                onChange={(e) => setTypedSeAnswer(e.target.value)}
+                disabled={seChecked}
+                rows={3}
+                placeholder="İlaç adlarını virgül veya boşlukla ayırarak yaz..."
+                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-base sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:opacity-70"
+              />
+              {!seChecked && (
+                <button
+                  type="button"
+                  disabled={!typedSeAnswer.trim()}
+                  onClick={() => setSeChecked(true)}
+                  className="w-full py-3 rounded-xl bg-slate-900 text-white font-bold text-sm hover:bg-slate-800 disabled:opacity-40 transition-colors"
+                >
+                  Yazılı Cevabı Değerlendir
+                </button>
+              )}
             </div>
+          )}
 
-            {!seChecked ? (
+          {/* Evaluation Feedback */}
+          {seChecked && (seSelectEvaluation || seTypedEvaluation) && (
+            <div className="space-y-3 border-t border-slate-200 pt-4">
+              {seSelectEvaluation && (
+                <div
+                  className={`rounded-xl p-4 border ${
+                    seSelectEvaluation.isExact
+                      ? 'bg-emerald-50 border-emerald-200 text-emerald-950'
+                      : 'bg-amber-50 border-amber-200 text-amber-950'
+                  }`}
+                >
+                  <div className="font-bold text-sm flex items-center gap-2">
+                    {seSelectEvaluation.isExact ? (
+                      <>
+                        <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+                        Tam İsabet! Tüm doğru ilaçları eksiksiz buldun.
+                      </>
+                    ) : (
+                      <>
+                        <AlertTriangle className="w-5 h-5 text-amber-600" />
+                        Doğru: {seSelectEvaluation.correctSelected.length} • Eksik:{' '}
+                        {seSelectEvaluation.missed.length} • Fazla/Yanlış:{' '}
+                        {seSelectEvaluation.wrongSelected.length}
+                      </>
+                    )}
+                  </div>
+                  <p className="text-xs sm:text-sm mt-2 leading-relaxed">
+                    <strong>Farmakolojik Nüans:</strong> {activeChallenge.nuanceNote}
+                  </p>
+                  <div className="mt-2 flex flex-wrap gap-1.5 text-xs">
+                    <span className="font-semibold">Doğru Liste:</span>
+                    {activeChallenge.acceptedDrugIds.map((id) => {
+                      const d = drugMap.get(id);
+                      return d ? (
+                        <button
+                          key={id}
+                          type="button"
+                          onClick={() => onOpenDrug(id)}
+                          className="underline font-bold hover:text-indigo-700"
+                        >
+                          {d.name}
+                        </button>
+                      ) : null;
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {seTypedEvaluation && (
+                <div
+                  className={`rounded-xl p-4 border ${
+                    seTypedEvaluation.isPerfect
+                      ? 'bg-emerald-50 border-emerald-200 text-emerald-950'
+                      : 'bg-amber-50 border-amber-200 text-amber-950'
+                  }`}
+                >
+                  <div className="font-bold text-sm flex items-center gap-2">
+                    {seTypedEvaluation.isPerfect ? (
+                      <>
+                        <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+                        Seçeneksiz Tam İsabet! Tüm doğru ilaçları hafızandan yazdın.
+                      </>
+                    ) : (
+                      <>
+                        <AlertTriangle className="w-5 h-5 text-amber-600" />
+                        Doğru: {seTypedEvaluation.matchedExpected.length}/{activeChallenge.acceptedDrugIds.length} • Eksik:{' '}
+                        {seTypedEvaluation.missingExpected.length} • Yanlış/Fazla:{' '}
+                        {seTypedEvaluation.wrongKnownDrugs.length + seTypedEvaluation.unrecognizedTokens.length}
+                      </>
+                    )}
+                  </div>
+                  {seTypedEvaluation.wrongKnownDrugs.length > 0 && (
+                    <div className="mt-2 text-xs text-rose-800">
+                      <strong>Yanlış eklenenler:</strong>{' '}
+                      {seTypedEvaluation.wrongKnownDrugs.map((w) => w.drug.name).join(', ')}
+                    </div>
+                  )}
+                  {seTypedEvaluation.unrecognizedTokens.length > 0 && (
+                    <div className="mt-1 text-xs text-rose-800">
+                      <strong>Tanınmayanlar:</strong>{' '}
+                      {seTypedEvaluation.unrecognizedTokens.join(', ')}
+                    </div>
+                  )}
+                  <p className="text-xs sm:text-sm mt-2 leading-relaxed">
+                    <strong>Farmakolojik Nüans:</strong> {activeChallenge.nuanceNote}
+                  </p>
+                  <div className="mt-2 flex flex-wrap gap-1.5 text-xs">
+                    <span className="font-semibold">Doğru Liste:</span>
+                    {activeChallenge.acceptedDrugIds.map((id) => {
+                      const d = drugMap.get(id);
+                      return d ? (
+                        <button
+                          key={id}
+                          type="button"
+                          onClick={() => onOpenDrug(id)}
+                          className="underline font-bold hover:text-indigo-700"
+                        >
+                          {d.name}
+                        </button>
+                      ) : null;
+                    })}
+                  </div>
+                </div>
+              )}
+
               <button
                 type="button"
-                disabled={selectedSeDrugs.length === 0}
-                onClick={() => setSeChecked(true)}
-                className="w-full py-3 rounded-xl bg-slate-900 text-white font-bold text-sm hover:bg-slate-800 disabled:opacity-40 transition-colors"
+                onClick={handleNextChallenge}
+                className="w-full py-3 rounded-xl bg-indigo-600 text-white font-bold text-sm hover:bg-indigo-700 transition-colors"
               >
-                Seçimleri Kontrol Et ({selectedSeDrugs.length} seçili)
+                Sonraki Yan Etki Sorusuna Geç →
               </button>
-            ) : (
-              seEvaluation && (
-                <div className="space-y-3 border-t border-slate-200 pt-4">
-                  <div
-                    className={`rounded-xl p-4 border ${
-                      seEvaluation.isExact
-                        ? 'bg-emerald-50 border-emerald-200 text-emerald-950'
-                        : 'bg-amber-50 border-amber-200 text-amber-950'
-                    }`}
-                  >
-                    <div className="font-bold text-sm flex items-center gap-2">
-                      {seEvaluation.isExact ? (
-                        <>
-                          <CheckCircle2 className="w-5 h-5 text-emerald-600" />
-                          Tam İsabet! Tüm doğru ilaçları eksiksiz buldun.
-                        </>
-                      ) : (
-                        <>
-                          <AlertTriangle className="w-5 h-5 text-amber-600" />
-                          Doğru: {seEvaluation.correctSelected.length} • Eksik:{' '}
-                          {seEvaluation.missed.length} • Fazla/Yanlış:{' '}
-                          {seEvaluation.wrongSelected.length}
-                        </>
-                      )}
-                    </div>
-                    <p className="text-xs sm:text-sm mt-2 leading-relaxed">
-                      <strong>Farmakolojik Nüans:</strong> {activeChallenge.nuanceNote}
-                    </p>
-                    <div className="mt-2 flex flex-wrap gap-1.5 text-xs">
-                      <span className="font-semibold">Doğru Liste:</span>
-                      {activeChallenge.acceptedDrugIds.map((id) => {
-                        const d = drugMap.get(id);
-                        return d ? (
-                          <button
-                            key={id}
-                            type="button"
-                            onClick={() => onOpenDrug(id)}
-                            className="underline font-bold hover:text-indigo-700"
-                          >
-                            {d.name}
-                          </button>
-                        ) : null;
-                      })}
-                    </div>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={handleNextChallenge}
-                    className="w-full py-3 rounded-xl bg-indigo-600 text-white font-bold text-sm hover:bg-indigo-700 transition-colors"
-                  >
-                    Sonraki Yan Etki Sorusuna Geç →
-                  </button>
-                </div>
-              )
-            )}
-          </div>
-        )
+            </div>
+          )}
+        </div>
       )}
     </div>
   );

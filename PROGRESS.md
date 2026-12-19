@@ -3,16 +3,29 @@
 **Son Güncelleme:** 2026-12-19  
 **Aktif Dal:** `main`  
 **Canlı Adres:** https://pehlivancaai.space/tus/  
-**Durum:** V1.0 Tamamlandı, GitHub'a push edildi ve canlıya alındı
+**Durum:** V1.1 Tamamlandı — Tıbbi Doğruluk, Hafıza Ağı, 6 SVG Görsel Sahne, Dürüst SRS/Migration ve Serbest Hatırlama Yayında
 
-## Tamamlananlar
-- [x] Repo `/home/abuz/Tus` dizinine klonlandı, izole ED25519 Deploy Key (`github-tus`) yapılandırıldı ve `main` dalı GitHub'a push edildi.
-- [x] **Aşama 1:** TUS antiaritmik kaynak doğrulaması ve bağımsız rehber `docs/ANTIARITMIK_OGRENME_REHBERI.md` oluşturuldu.
-- [x] **Aşama 2:** React 18 + Vite 5 + TypeScript + Tailwind CSS 3 uygulaması, modüler JSON paketi (`src/data/packs/antiarrhythmics.json`), 5 interaktif SVG görsel hafıza sahnesi, deterministik arama, karşılaştırma, aşamalı aktif hatırlama + SRS ve çoklu cevaplı yan etki çalışması geliştirildi.
-- [x] **Son İçerik & UI Kalite Kontrolü:**
-  - Sınıf II & IV kapsamı güçlendirildi: *Sınıf II Üçlüsü* ve *Sınıf II vs. Sınıf IV* karşılaştırmaları, *Sınıf II & IV (SA/AV Düğüm Fren Odası)* 5. görsel sahnesi, Aksiyon Potansiyeli sahnesine hizalı EKG şeridi, WPW & hipoglisemi maskeleme çoklu cevaplı yan etki soruları ve Sınıf II/IV alternatif hafıza bağları eklendi.
-  - Mobil Safari iyileştirmeleri: `text-base sm:text-sm` ile iOS odaklanma zoom'u engellendi, `overflow-x: hidden`, `viewport-fit=cover` ve güvenli alan dolgusu eklendi.
-  - Tailwind v3 uyumluluk düzeltmeleri (`backdrop-blur-xs` → `backdrop-blur-sm`, `shadow-xs` → `shadow-sm`) ve yüksek kontrastlı Açık/Koyu tema geçişi (`localStorage`) eklendi.
-  - Hafif iPhone PWA desteği (`manifest.webmanifest`, `icon.svg`, `apple-touch-icon.png`) ve önbellek bayatlamasını önleyen `Cache-Control: no-cache, must-revalidate` başlıkları eklendi.
-- [x] **Canlıya Alma:** Vite `base: '/tus/'` ile derlenen `dist/` dosyaları `/var/www/tus` dizinine yerleştirildi. `pehlivancaai.space` domainini sunan aktif web sunucusu **Caddy** (`/etc/caddy/Caddyfile`) yedeklenerek (`/etc/caddy/Caddyfile.bak.20261219`) `/tus/` statik SPA rotası eklendi, `caddy validate` ile doğrulandı ve reload edildi (ek Node.js servisi açılmadı).
-- [x] **Doğrulama:** `npm test` (6/6), `npm run build`, canlı `/tus/` + alt yol yenileme + asset/manifest/ikon + mevcut projeler (`LearnWithWords`, `Starwords`, `SpideyWords`, `Hub`, `Özel Öğretmen`, `Kelime Ezberi`) HTTP 200 doğrulandı.
+## V1.1 Tamamlananlar
+- [x] **Tıbbi Doğruluk ve Birincil Kaynak Denetimi:**
+  - **Digoksin rehber hatası düzeltildi:** `"Dışarı K⁺ atılamaz"` ifadesi kaldırıldı; Na⁺/K⁺-ATPaz (3 Na⁺ dışarı, 2 K⁺ içeri) blokajıyla K⁺'nın hücre içine girememesi (akutta hiperkalemi) ve K⁺ ile bağlanma yeri yarışması (kronikte hipokalemi) rehber ve JSON'da senkronize edildi.
+  - **İbutilid vs. Dofetilid düzeltildi:** İbutilid için yanlış `"saf IKr blokeri"` ifadesi kaldırıldı; FDA Corvert monografındaki yavaş içe (ağırlıklı Na⁺) akım aktivasyonu + modern literatürdeki IKr blokajı işlendi; `"saf IKr"` yalnızca Dofetilid için korundu.
+  - **WPW / Pre-eksitasyonlu AF güncellendi:** 2023 ACC/AHA AF ve 2019 ESC SVT kılavuzlarına göre `se-wpw-forbidden` sorusuna ve ilgili kartlara **β-blokerler** (Propranolol, Metoprolol, Esmolol) ile **IV Amiodaron** kontrendikasyonu (Class III: Harm) ve akut IV vs. kronik/oral nüansı eklendi.
+  - **WHO INN kökleri resmi tanıma kavuşturuldu (`WHO/EMP/RHT/TSN/2018.1`):** `-olol`, `-caine` vs. `-cain-` (Flekainid dahil!), `-arone`, `-tilide`/`-ilide` (sematilid türevi Sınıf III), `-pamil` resmi tanımları güncellendi ve yaratıcı Türkçe çağrışımlardan kesin ayrıldı.
+  - **Bağlamsal eşikler ve çoklu etkileşim mekanizmaları:** Sotalol `Betapace AF` (CrCl < 40 mutlak kontrendike) vs. `Betapace` VA (doz aralığı uzatımı), Metoprolol yüksek doz β₁ selektivite kaybı ve stabil HFrEF vs. akut dekompanse KKY, Dofetilid etkileşim mekanizmaları (Verapamil Cmax +%42, Simetidin/Trimetoprim OCT2, Ketokonazol CYP3A4+renal, HCTZ), Flekainid Brugada kontrendikasyonu eklendi.
+- [x] **Yaratıcı Hafıza Ağı ve 7 Grup Mikro-Sahnesi:**
+  - 7 grubun tamamına (IA, IB, IC, II, III, IV, Sınıflandırma Dışı) tüm üyeleri eksiksiz geri çağıracak somut mikro-sahneler kuruldu.
+  - 7 zayıf çağrışım (*Flekainid, Metoprolol, Diltiazem, Dofetilid, Prokainamid, İbutilid, Sotalol*) baştan tasarlandı; 5 "D" ilacındaki (*Disopiramid, Dronedaron, Dofetilid, Diltiazem, Digoksin*) baş harf çakışmaları tamamen kaldırıldı.
+  - Alternatif yöntemler arasında seçim ve kullanıcının kendi hafıza kodunu (`customMnemonics`) kaydetmesi eklendi.
+- [x] **6 Etkileşimli SVG Görsel Hafıza Sahnesi (21/21 İlaç):**
+  - Sahne 3 (Sınıf I), 4 (Sınıf II & IV), 5 (Sınıf III: 5 nöbetçi + İyotlu Vücut Haritası) ve 6 (Sınıf Dışı: 4 acil ajan) boş kutulardan metinsiz Hatırlama Modunda dahi doğrudan ilacı çağrıştıran özgün SVG sembollerine dönüştürüldü.
+- [x] **Aktif Hatırlama, Dürüst Ustalık SRS, V1.0 → V1.1 Migration ve Serbest Hatırlama:**
+  - Aynı oturumda/günde üst ustalığa çıkma bug'ı ve ipuçlu tekrarda seviye düşme bug'ı düzeltildi.
+  - Sabit oturum destesiyle (`buildSessionDeck`) kuyruk atlama bug'ı giderildi; **Karma Tekrar (Interleaving)** eklendi.
+  - `App.tsx`, `RecallStudioView.tsx` ve `DrugDetailModal.tsx` tek doğruluk kaynağı (`getMasteryStats`, `isDimensionMastered`) ile hizalandı.
+  - Geriye dönük uyumlu V1.0 → V1.1 migration (`schemaVersion: 2`) yazıldı; notlar/puanlamalar korunarak kanıtlanmamış V1.0 seviye 3+ kayıtları 1 ipucusuz doğrulamaya hazır biçimde dürüstçe taşındı.
+  - Deterministik **Grup → Tüm Üyeler serbest hatırlama** ve **Yan Etkiden İlaç Bulma (Seçeneksiz Yazma)** modları eklendi.
+- [x] **3 Katmanlı Kart Hiyerarşisi & Koyu Tema Kontrastı:** `DrugDetailModal.tsx` 3 katmana (Hızlı Hatırlama, TUS Kritik Bilgi, Açılır Ayrıntı & Kaynaklar) bölündü; `src/index.css` koyu tema renkli bilgi kutusu kontrastları güçlendirildi.
+- [x] **Doğrulama & Canlıya Alma:** `npm test` (17/17), `npm run build` (`base: '/tus/'`), geri dönüş yedeği alınarak `/var/www/tus` güncellemesi (Caddy yapılandırmasına dokunulmadan), canlı URL/asset/manifest HTTP 200 kontrolü tamamlandı.
+
+## V1.0 Geçmişi
+- [x] V1.0 temel uygulama, 21 ilaçlık JSON paketi, 5 görsel sahne, koyu tema, PWA desteği ve `/var/www/tus` ilk canlıya alma (`70a944b`).

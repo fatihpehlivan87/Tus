@@ -58,8 +58,9 @@ export function searchDrugs(
     const checks: { label: string; text: string; weight: number }[] = [
       { label: 'İlaç Adı', text: `${drug.name} ${drug.englishName}`, weight: 10 },
       { label: 'Hece / Kök', text: `${drug.syllables.join(' ')} ${drug.realStem?.stem ?? ''} ${drug.realStem?.meaning ?? ''}`, weight: 8 },
-      { label: 'Grup', text: `${group.id} ${group.shortName} ${group.name} ${drug.classificationBadge}`, weight: 7 },
+      { label: 'Grup', text: `${group.id} ${group.shortName} ${group.name} ${drug.classificationBadge} ${group.groupMemoryScene.title}`, weight: 7 },
       { label: 'Hafıza Bağlantısı', text: `${drug.phoneticHook.cue} ${drug.phoneticHook.explanation} ${drug.alternativeMemory ?? ''}`, weight: 6 },
+      { label: 'Yan Etki', text: drug.keySideEffects[0] ?? '', weight: 6 },
       { label: 'Yan Etki', text: drug.keySideEffects.join(' '), weight: 6 },
       { label: 'Mekanizma', text: `${drug.mechanisms.join(' ')} ${drug.derivableFromMechanism.join(' ')} ${drug.ekgSummary}`, weight: 5 },
       { label: 'Endikasyon / Tuzak', text: `${drug.indications.join(' ')} ${drug.contraindications.join(' ')} ${drug.tusTrap} ${drug.mustMemorize.join(' ')}`, weight: 4 },

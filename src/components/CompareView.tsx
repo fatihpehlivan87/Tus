@@ -166,6 +166,11 @@ export const CompareView: React.FC<CompareViewProps> = ({
                 <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
                 <span>{stem.trapNote}</span>
               </div>
+              {stem.sourceNote && (
+                <div className="text-[10px] text-slate-500 font-medium">
+                  Kaynak: {stem.sourceNote}
+                </div>
+              )}
             </div>
           ))}
         </div>

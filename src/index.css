@@ -43,6 +43,10 @@ html.dark .bg-slate-100 {
   background-color: #1e293b !important;
 }
 
+html.dark .bg-slate-200 {
+  background-color: #334155 !important;
+}
+
 html.dark .border-slate-200,
 html.dark .border-slate-100,
 html.dark .border-slate-300 {
@@ -62,6 +66,98 @@ html.dark .text-slate-600 {
 html.dark .text-slate-500,
 html.dark .text-slate-400 {
   color: #94a3b8 !important;
+}
+
+/* High-contrast dark theme overrides for colored educational callout boxes & badges */
+html.dark .bg-indigo-50,
+html.dark .bg-indigo-50\/60,
+html.dark .bg-indigo-50\/40,
+html.dark .bg-indigo-100 {
+  background-color: #1e1b4b !important;
+}
+html.dark .border-indigo-200,
+html.dark .border-indigo-100 {
+  border-color: #4338ca !important;
+}
+html.dark .text-indigo-950,
+html.dark .text-indigo-900,
+html.dark .text-indigo-800,
+html.dark .text-indigo-700 {
+  color: #c7d2fe !important;
+}
+
+html.dark .bg-amber-50,
+html.dark .bg-amber-50\/80,
+html.dark .bg-amber-50\/70,
+html.dark .bg-amber-100 {
+  background-color: #2c1d05 !important;
+}
+html.dark .border-amber-200,
+html.dark .border-amber-300,
+html.dark .border-amber-400 {
+  border-color: #92400e !important;
+}
+html.dark .text-amber-950,
+html.dark .text-amber-900,
+html.dark .text-amber-800,
+html.dark .text-amber-700 {
+  color: #fde68a !important;
+}
+
+html.dark .bg-emerald-50,
+html.dark .bg-emerald-50\/70,
+html.dark .bg-emerald-100,
+html.dark .bg-emerald-200 {
+  background-color: #052e1e !important;
+}
+html.dark .border-emerald-200,
+html.dark .border-emerald-300 {
+  border-color: #047857 !important;
+}
+html.dark .text-emerald-950,
+html.dark .text-emerald-900,
+html.dark .text-emerald-800,
+html.dark .text-emerald-700 {
+  color: #a7f3d0 !important;
+}
+
+html.dark .bg-violet-50,
+html.dark .bg-violet-50\/40,
+html.dark .bg-violet-100 {
+  background-color: #241046 !important;
+}
+html.dark .border-violet-200 {
+  border-color: #6d28d9 !important;
+}
+html.dark .text-violet-950,
+html.dark .text-violet-900,
+html.dark .text-violet-800 {
+  color: #ddd6fe !important;
+}
+
+html.dark .bg-rose-50,
+html.dark .bg-rose-100 {
+  background-color: #360b18 !important;
+}
+html.dark .border-rose-200,
+html.dark .border-rose-300 {
+  border-color: #be123c !important;
+}
+html.dark .text-rose-950,
+html.dark .text-rose-900,
+html.dark .text-rose-800 {
+  color: #fecdd3 !important;
+}
+
+html.dark .bg-sky-50,
+html.dark .bg-sky-100 {
+  background-color: #082f49 !important;
+}
+html.dark .border-sky-200 {
+  border-color: #0369a1 !important;
+}
+html.dark .text-sky-800 {
+  color: #bae6fd !important;
 }
 
 html.dark input,
