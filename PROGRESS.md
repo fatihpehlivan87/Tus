@@ -3,7 +3,12 @@
 **Son Güncelleme:** 2026-12-19  
 **Aktif Dal:** `main`  
 **Canlı Adres:** https://pehlivancaai.space/tus/  
-**Durum:** V1.1 Tamamlandı — Tıbbi Doğruluk, Hafıza Ağı, 6 SVG Görsel Sahne, Dürüst SRS/Migration ve Serbest Hatırlama Yayında
+**Durum:** V1.1.1 Tamamlandı — Son Kalite Kontrolü (Dronedaron ILD Nüansı & SRS Seviye 5/5 Düzeltmesi) Yayında
+
+## V1.1.1 Son Kalite Kontrolü
+- [x] **Tıbbi Doğruluk (Dronedaron & 21 İlaç Son Taraması):** FDA & EMA Multaq monografları doğrulandı; Dronedaron'un iyotsuz yapısıyla tiroid/akciğer toksisitesinin Amiodaron'a kıyasla belirgin düşük olduğu korunurken, pazarlama sonrası nadir **interstisyel akciğer hastalığı / pnömonit / pulmoner fibrozis** bildirimleri JSON, rehber, karşılaştırma ve görsel sahneye eklendi. Lidokain ve Esmolol alternatif açıklamalarındaki iki küçük kesinlik ifadesi de yumuşatıldı.
+- [x] **SRS Seviye 5/5 & Tekrar Senaryoları (`storage.ts`):** En yüksek ustalık seviyesindeki (5/5) kartların vadesi gelip ipucusuz doğru cevaplandığında `nextReviewAt` tarihinin güncellenmemesi hatası giderildi (14 gün ileri taşınıp vadesi gelenlerden düşer). Erken tekrar, ipuçlu tekrar (seviye düşürmeden ve vadesi gelmiş ipucusuz tekrarı ertelemeden), ipucu tavanında vadesi gelen tekrar ve yanlış cevap senaryoları tutarlı hâle getirildi.
+- [x] **Regresyon Testleri & Canlıya Alma:** `npm test` (19/19), `npm run build`, GitHub `main` push ve geri dönüş yedeğiyle `/var/www/tus` güncellemesi (Caddy yapılandırmasına dokunulmadan) doğrulandı.
 
 ## V1.1 Tamamlananlar
 - [x] **Tıbbi Doğruluk ve Birincil Kaynak Denetimi:**

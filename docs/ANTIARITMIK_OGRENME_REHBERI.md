@@ -47,7 +47,7 @@ Aynı harfle başlayan 5 ilacı (`Disopiramid, Dronedaron, Dofetilid, Diltiazem,
 | İlaç | Sınıf | Somut Nesne / İmge | İmza Bilgi |
 | :--- | :--- | :--- | :--- |
 | **Disopiramid** | Sınıf IA | **Piramit Çölü** | En güçlü antikolinerjik kuruluk + en güçlü negatif inotropi (KKY yasak, HOKM faydalı) |
-| **Dronedaron** | Sınıf III (I–IV) | **İyotsuz DRONE** | Tiroid/akciğer toksisitesi az, ama NYHA IV/dekompanse KKY & kalıcı AF fırtınasında düşer |
+| **Dronedaron** | Sınıf III (I–IV) | **İyotsuz DRONE** | Tiroid/akciğer toksisitesi Amiodaron'dan çok daha az (nadir ILD/fibrozis bildirilmiş!), ama NYHA IV/dekompanse KKY & kalıcı AF fırtınasında düşer |
 | **Dofetilid** | Sınıf III (Saf IKr) | **DOktor Odası (3 Gün) + Böbrek Kapısı** | Tek **saf IKr** blokeri, oral idame; CrCl < 20 ve 5 yasaklı etkileşim |
 | **Diltiazem** | Sınıf IV | **Terazi DİLİ** | Kalp (Verapamil) ile damar (Nifedipin) arasında orta denge; acilde IV AF hız kontrolü |
 | **Digoksin** | Sınıf Dışı | **Sarı-Yeşil Yüksükotu Pompası** | Na⁺/K⁺-ATPaz kilitlenir (Na⁺ çıkamaz, K⁺ giremez → Ca²⁺↑) + vagus↑ + ksantopsi |
@@ -144,8 +144,8 @@ Aynı harfle başlayan 5 ilacı (`Disopiramid, Dronedaron, Dofetilid, Diltiazem,
     - **TUS Kritik Bilgi:** Çok uzun yarı ömür (25–100 gün); PFT, TFT, KCFT takibi gerekir; CYP450 & P-gp inhibisyonuyla **Warfarin** ve **Digoksin** düzeyini artırır. **Güncel Kılavuz Tuzağı:** KKY'de güvenle kullanılabilir AMA **akut pre-eksitasyonlu AF (WPW)** tablosunda **IV Amiodaron kontrendikedir (Class III: Harm — 2019 ESC & 2023 ACC/AHA)**! *(Akut IV vs. kronik oral ayrımı: akut pre-eksitasyonlu AF'de AV blokajı nedeniyle IV/akut oral zararlıdır; kesin tedavi kateter ablasyonudur.)*
 
 12. **Dronedaron** *(Sınıf III Baskın — Çoklu: I + II + III + IV, İyotsuz | WHO INN: `-arone`)*
-    - **Hızlı Hatırlama:** **DRONE-daron** → *İyotsuz hafif DRONE*: Tiroid/akciğer yükü az (t½ ~24 sa), ama **NYHA IV / yakın dekompanse KKY (ANDROMEDA)** ve **kalıcı AF (PALLAS)** fırtınasında çakılır! | **EKG:** QT↑, PR↑, hız↓.
-    - **TUS Kritik Bilgi (FDA Multaq):** Ciddi hepatotoksisite (ilk 6 ayda KCFT izlemi) ve renal **OCT2** tübüler sekresyon inhibisyonuna bağlı **GFR düşmeden yalancı serum kreatinin artışı** yapar; P-gp/CYP3A4 inhibisyonuyla Digoksin'i artırır.
+    - **Hızlı Hatırlama:** **DRONE-daron** → *İyotsuz hafif DRONE*: Amiodaron'a kıyasla tiroid/akciğer toksisitesi çok daha az (t½ ~24 sa), ama **NYHA IV / yakın dekompanse KKY (ANDROMEDA)** ve **kalıcı AF (PALLAS)** fırtınasında çakılır! | **EKG:** QT↑, PR↑, hız↓.
+    - **TUS Kritik Bilgi (FDA & EMA Multaq):** İyot içermediği için tiroid/pulmoner toksisite belirgin azalmıştır **ancak akciğer riski sıfır değildir**: FDA ve EMA monograflarında pazarlama sonrası **nadir interstisyel akciğer hastalığı (ILD), pnömonit ve pulmoner fibrozis** bildirimleri yer alır (yeni dispne/kuru öksürükte değerlendirilir). Ciddi hepatotoksisite (ilk 6 ayda KCFT izlemi) ve renal **OCT2** tübüler sekresyon inhibisyonuna bağlı **GFR düşmeden yalancı serum kreatinin artışı** yapar; P-gp/CYP3A4 inhibisyonuyla Digoksin'i artırır.
 
 13. **Sotalol** *(Sınıf III + Sınıf II — Çift Mekanizmalı | WHO INN: `-olol` istisnası)*
     - **Hızlı Hatırlama:** **SO-TA-lol** → *SOğutup yavaşlatan (`-olol`) ama TAbanda QT'yi patlatan (reverse use-dependent IKr → yüksek TdP!)* | **EKG:** QT↑↑ (yüksek TdP), PR↑, hız↓.

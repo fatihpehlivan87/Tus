@@ -124,7 +124,7 @@ describe('FarmakoHafıza – Antiaritmikler V1.1 Tıbbi Doğruluk & İçerik Reg
     expect(wpw.nuanceNote).toContain('Prokainamid');
   });
 
-  it('bağlamsal kontrendikasyon ve etkileşim nüanslarını korur (Sotalol CrCl, Metoprolol, Dofetilid)', () => {
+  it('bağlamsal kontrendikasyon ve etkileşim nüanslarını korur (Sotalol CrCl, Metoprolol, Dofetilid, Dronedaron ILD)', () => {
     const sotalol = pack.drugs.find((d) => d.id === 'sotalol')!;
     expect(sotalol.mustMemorize.join(' ')).toContain('Betapace AF');
     expect(sotalol.mustMemorize.join(' ')).toContain('40 mL/dk');
@@ -139,6 +139,12 @@ describe('FarmakoHafıza – Antiaritmikler V1.1 Tıbbi Doğruluk & İçerik Reg
     expect(dofetilide.interactions.join(' ')).toContain('Cmax');
     expect(dofetilide.interactions.join(' ')).toContain('OCT2');
     expect(dofetilide.interactions.join(' ')).toContain('CYP3A4');
+
+    const dronedarone = pack.drugs.find((d) => d.id === 'dronedarone')!;
+    expect(dronedarone.phoneticHook.cue).not.toContain('yük bindirmez');
+    expect(dronedarone.keySideEffects.join(' ')).toContain('interstisyel akciğer');
+    expect(dronedarone.mustMemorize.join(' ')).toContain('pulmoner fibrozis');
+    expect(guideMd).toContain('interstisyel akciğer hastalığı');
   });
 
   it('deterministik yerel arama ilaç, hece, kök, mekanizma ve yan etkide doğru çalışır', () => {
@@ -323,6 +329,69 @@ describe('FarmakoHafıza – SRS, Dürüst Ustalık, Migration ve Kuyruk Regresy
       const currGroup = drugMap.get(deck[i].drugId)?.groupId;
       expect(currGroup).not.toBe(prevGroup);
     }
+  });
+
+  it('Seviye 5/5 kart vadesi geldiğinde doğru cevaplanınca nextReviewAt 14 gün ileri taşınır ve vadesi gelenlerden düşer', () => {
+    let state = createDefaultUserState();
+
+    // Reach Level 5/5 across valid spaced days (0->1->2->3->4->5)
+    let t = DAY1;
+    state = recordReviewResult(state, 'amiodarone', 'group', true, 'none', t); // -> 1
+    t += DAY;
+    state = recordReviewResult(state, 'amiodarone', 'group', true, 'none', t); // -> 2
+    t += DAY + 1000;
+    state = recordReviewResult(state, 'amiodarone', 'group', true, 'none', t); // -> 3
+    t += INTERVALS_MS[3] + 1000;
+    state = recordReviewResult(state, 'amiodarone', 'group', true, 'none', t); // -> 4
+    t += INTERVALS_MS[4] + 1000;
+    state = recordReviewResult(state, 'amiodarone', 'group', true, 'none', t); // -> 5
+
+    const atLevel5 = getDrugProgress(state, 'amiodarone').group;
+    expect(atLevel5.level).toBe(5);
+    expect(isDimensionMastered(atLevel5)).toBe(true);
+
+    // 1) Early review before 14 days: stays level 5, nextReviewAt unchanged
+    const earlyTime = t + 2 * DAY;
+    const earlyRes = evaluateReviewResult(state, 'amiodarone', 'group', true, 'none', earlyTime);
+    expect(earlyRes.meta.blockedBySameDayOrEarly).toBe(true);
+    expect(earlyRes.meta.maintainedMaxMastery).toBe(false);
+    expect(getDrugProgress(earlyRes.nextState, 'amiodarone').group.nextReviewAt).toBe(atLevel5.nextReviewAt);
+
+    // 2) Due review after 14 days with CUED mode: never demotes, does NOT postpone uncued due date!
+    const dueTime = t + INTERVALS_MS[5] + 5000;
+    expect(getMasteryStats(state, ['amiodarone'], dueTime).dueCount).toBe(1);
+    const cuedDueRes = evaluateReviewResult(state, 'amiodarone', 'group', true, 'full', dueTime);
+    expect(getDrugProgress(cuedDueRes.nextState, 'amiodarone').group.level).toBe(5);
+    expect(getMasteryStats(cuedDueRes.nextState, ['amiodarone'], dueTime).dueCount).toBe(1);
+
+    // 3) Due review after 14 days UNCUED: stays 5/5 AND reschedules 14 days forward -> dueCount drops to 0!
+    const uncuedDueRes = evaluateReviewResult(state, 'amiodarone', 'group', true, 'none', dueTime);
+    expect(uncuedDueRes.meta.maintainedMaxMastery).toBe(true);
+    const refreshed = getDrugProgress(uncuedDueRes.nextState, 'amiodarone').group;
+    expect(refreshed.level).toBe(5);
+    expect(refreshed.nextReviewAt).toBe(dueTime + INTERVALS_MS[5]);
+    expect(getMasteryStats(uncuedDueRes.nextState, ['amiodarone'], dueTime + 1000).dueCount).toBe(0);
+
+    // 4) Wrong answer at Level 5/5 drops to 4/5 and schedules 10-min retry
+    const wrongRes = evaluateReviewResult(uncuedDueRes.nextState, 'amiodarone', 'group', false, 'none', dueTime + DAY);
+    expect(getDrugProgress(wrongRes.nextState, 'amiodarone').group.level).toBe(4);
+    expect(wrongRes.nextState.mistakes.some((m) => m.drugId === 'amiodarone' && m.dimension === 'group')).toBe(true);
+  });
+
+  it('V1.1.1 kullanıcı durumu JSON serileştirme sonrası (notlar, özel hafıza kodu, tercih, ilerleme) kayıpsız korunur', () => {
+    let state = createDefaultUserState();
+    state = recordReviewResult(state, 'verapamil', 'sideEffect', true, 'none', DAY1);
+    state = updatePersonalNote(state, 'verapamil', 'Kabızlık + Hiperprolaktinemi');
+    state = updateMemoryRating(state, 'verapamil', 'helpful');
+    state = updateCustomMnemonic(state, 'verapamil', 'Kendi özel Verapamil kodum');
+    state = updateMemoryPreference(state, 'verapamil', 'custom');
+
+    const roundTripped = migrateUserState(JSON.parse(JSON.stringify(state)), DAY1 + 5000);
+    expect(roundTripped.notes.verapamil).toBe('Kabızlık + Hiperprolaktinemi');
+    expect(roundTripped.ratings.verapamil).toBe('helpful');
+    expect(roundTripped.customMnemonics?.verapamil).toBe('Kendi özel Verapamil kodum');
+    expect(roundTripped.memoryPreference?.verapamil).toBe('custom');
+    expect(getDrugProgress(roundTripped, 'verapamil').sideEffect.level).toBe(1);
   });
 });
 

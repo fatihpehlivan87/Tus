@@ -2,7 +2,7 @@
   "id": "antiarrhythmics-v1",
   "title": "Antiaritmik İlaçlar",
   "subtitle": "Vaughan Williams IA–IV + Sınıflandırma Dışı Ritim Yönetim Ajanları",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "disclaimer": "Bu uygulama yalnızca TUS hazırlığı ve tıp eğitimi amaçlıdır; klinik karar destek sistemi değildir.",
   "memoryFramework": {
     "title": "Kardiyak Elektrik Santrali + Grup Bazlı Mikro-Sahneler",
@@ -205,7 +205,7 @@
         "story": "Potasyum Barajı'nın kapısında 5 nöbetçi durur: (1-2) İki '-aron' kuzeni — tepeden tırnağa iyot zırhlı dev Amiodaron (4 sınıf birden, TdP nadir) ve iyot zırhını atmış hafif Drone Dronedaron (dekompanse KKY/kalıcı AF'de düşer). (3) Ortada Sınıf II üniformasıyla baraja sızan Sotalol (bradikardi + ters kullanım bağımlı QT → yüksek TdP). (4-5) Sağda iki '-tilid' ikizi — acil iğneyle 4 saat monitöre bağlayan İbutilid ve 3 gün doktor odasında ağızdan takiple başlayan saf IKr Dofetilid!",
         "memberCues": [
           "Amiodaron → İyotlu 4'ü 1 arada Dev (akciğer/tiroid/KC/kornea/cilt; TdP nadir; akut WPW'de IV yasak)",
-          "Dronedaron → İyotsuz DRONE (tiroid/akciğer az ama NYHA IV/dekompanse KKY & kalıcı AF yasak)",
+          "Dronedaron → İyotsuz DRONE (tiroid/akciğer riski çok daha az ama nadir ILD/fibrozis bildirilmiş; NYHA IV/dekompanse KKY & kalıcı AF yasak)",
           "Sotalol → SO-TA-lol (Sınıf II+III kök istisnası, yüksek TdP, AF'de CrCl < 40 yasak)",
           "İbutilid → Acil İĞNE (yalnızca IV, yavaş içe Na⁺ aktivasyonu + IKr, 4 saat monitör)",
           "Dofetilid → DOktor odasında 3 gün Oral + Böbrek kapısı (tek SAF IKr blokeri)"
@@ -484,7 +484,7 @@
         "cue": "LİDO-kain → 'Lokal anestezik beyne vurur (SSS), mideden geçmez (sadece IV), krizdeki ventriküle koşar!'",
         "explanation": "'-caine' lokal anestezik kökü SSS yan etkilerini (parestezi, tremor, dizartri, nöbet) açıklar; yüksek hepatik ilk geçiş eliminasyonu nedeniyle ağızdan verilemez, yalnızca IV uygulanır."
       },
-      "alternativeMemory": "İskemik Ventrikül Şırıngası: Normal atriyuma dokunmaz, post-MI iskemik ventrikülde APD'yi kısaltır; kardiyotoksisitesi en düşük Sınıf I'dir.",
+      "alternativeMemory": "İskemik Ventrikül Şırıngası: Normal atriyal dokuyu minimal etkiler (atriyal aritmilerde etkisiz), post-MI iskemik ventrikülde APD'yi kısaltır; kardiyotoksisitesi en düşük Sınıf I'dir.",
       "palaceLocation": "İstasyon 1B — İskemik ventrikül hattına takılı IV şırınga",
       "mechanisms": [
         "İnaktif hızlı Na⁺ kanallarına yüksek afinite (hızlı ayrışma kinetiği) → depolarize/iskemik ventriküler miyokardda seçici.",
@@ -811,7 +811,7 @@
         "cue": "ES-molol → 'ESterazla ESinti gibi 9 dakikada kaybolur (Sadece IV)!'",
         "explanation": "'ES-' baş hecesi hem eritrosit ESterazlarıyla hidrolize olmasını (karaciğer/böbrekten bağımsız!) hem de ESinti kadar kısa (t½ ~9 dk) IV etkisini doğrudan kodlar."
       },
-      "alternativeMemory": "9 Dakikalık Kum Saati: İnfüzyonu kapatınca etki dakikalar içinde söner; karaciğer veya böbrek yetmezliğinde birikmez.",
+      "alternativeMemory": "9 Dakikalık Kum Saati: İnfüzyonu kapatınca etki dakikalar içinde söner; ana ilaç eritrosit esterazlarıyla yıkıldığı için karaciğer/böbrek yetmezliğinde birikmez.",
       "palaceLocation": "İstasyon 2 — 9 dakikalık kum saati ve eritrosit bağlı acil IV pedal",
       "mechanisms": [
         "Ultra-kısa etkili, kardiyoselektif β₁-adrenerjik reseptör blokeri (SA Faz 4↓, AV iletim↓)."
@@ -924,26 +924,27 @@
         "meaning": "Resmi WHO INN '-arone': Amiodaronun iyot atomları çıkarılmış çok kanallı analoğu."
       },
       "phoneticHook": {
-        "cue": "DRONE-daron → 'İyot zırhını atmış hafif DRONE: Tiroid/akciğere yük bindirmez ama KKY & Kalıcı AF fırtınasında düşer!'",
-        "explanation": "'DRONE' imgesi iyotsuz hafifliği (tiroid/pulmoner toksisite çok düşük, t½ ~24 saat) ile dekompanse KKY (ANDROMEDA) ve kalıcı AF (PALLAS) fırtınasında mortaliteyi artırıp çakılmasını doğrudan kodlar."
+        "cue": "DRONE-daron → 'İyot zırhını atmış hafif DRONE: Amiodaron'a göre tiroid/akciğer toksisitesi çok daha az (nadir ILD/fibrozis bildirilmiş!) — ama KKY & Kalıcı AF fırtınasında düşer!'",
+        "explanation": "'DRONE' imgesi iyotsuz hafifliği (tiroid ve pulmoner toksisite Amiodaron'a kıyasla belirgin az, t½ ~24 saat; ancak nadir de olsa interstisyel akciğer hastalığı/pulmoner fibrozis bildirilmiştir) ile dekompanse KKY (ANDROMEDA) ve kalıcı AF (PALLAS) fırtınasında mortaliteyi artırıp çakılmasını kodlar."
       },
-      "alternativeMemory": "İyotsuz Amiodaron Kuzeni: Tiroid ve akciğer yükü azalmıştır ama NYHA IV / yakın dekompanse KKY ve kalıcı AF'de KESİN KONTRENDİKEDİR!",
+      "alternativeMemory": "İyotsuz Amiodaron Kuzeni: Tiroid ve akciğer toksisitesi belirgin azalmıştır (ancak sıfır değildir — nadir ILD/pnömonit bildirilmiş!), NYHA IV / yakın dekompanse KKY ve kalıcı AF'de ise KESİN KONTRENDİKEDİR!",
       "palaceLocation": "İstasyon 3 — İyot zırhsız, 'KKY & Kalıcı AF Uçuşa Yasak Bölge' işaretli drone",
       "mechanisms": [
         "Amiodaron gibi tüm 4 Vaughan Williams sınıfının (K⁺, Na⁺, Ca²⁺, β) özelliklerini taşır.",
         "İyot atomları çıkarıldığı için daha az lipofiliktir ve yarı ömrü çok daha kısadır (~24 saat)."
       ],
       "derivableFromMechanism": [
-        "İyot olmadığı için tiroid ve pulmoner toksisite riski Amiodaron'a kıyasla belirgin düşüktür."
+        "İyot içermediği için tiroid ve pulmoner toksisite riski Amiodaron'a kıyasla belirgin düşüktür; ancak pulmoner toksisite riski sıfır değildir (FDA/EMA pazarlama sonrası nadir interstisyel akciğer hastalığı/pnömonit/fibrozis bildirimleri)."
       ],
       "mustMemorize": [
         "NYHA Sınıf IV KKY veya yakın zamanda dekompanse olmuş NYHA II–III KKY'de mortaliteyi >2 kat artırdığı için KONTRENDİKEDİR (ANDROMEDA çalışması).",
         "Kalıcı (permanent) atriyal fibrilasyonda kardiyovasküler ölüm/inme/KKY riskini artırdığı için KONTRENDİKEDİR (PALLAS çalışması).",
-        "Ciddi hepatotoksisite (ilk 6 ayda KCFT takibi) ve renal OCT2 tübüler sekresyon inhibisyonuyla GFR düşmeden serum kreatininde hafif yalancı artış yapar."
+        "Ciddi hepatotoksisite (ilk 6 ayda KCFT takibi), nadir pazarlama sonrası interstisyel akciğer hastalığı/pulmoner fibrozis (dispne/kuru öksürükte değerlendir!) ve renal OCT2 tübüler sekresyon inhibisyonuyla GFR düşmeden serum kreatininde hafif yalancı artış yapar."
       ],
       "keySideEffects": [
         "Dekompanse KKY ve kalıcı AF'de mortalite artışı (kara kutu uyarısı)",
         "Hepatotoksisite (nadir ama ciddi karaciğer hasarı)",
+        "Nadir interstisyel akciğer hastalığı / pnömonit / pulmoner fibrozis (Amiodaron'dan çok daha nadir ama sıfır değil!)",
         "GİS yan etkileri (diyare, bulantı), QT uzaması",
         "Serum kreatininde benign artış (tübüler OCT2 sekresyon inhibisyonu — gerçek GFR azalması değil)"
       ],
@@ -1528,7 +1529,7 @@
         },
         {
           "drugId": "dronedarone",
-          "keyDifference": "İyotsuzdur → tiroid/akciğer toksisitesi çok az, kısa t½ (~24 sa), AMA NYHA IV / dekompanse KKY (ANDROMEDA) ve kalıcı AF'de (PALLAS) KONTRENDİKE!",
+          "keyDifference": "İyotsuzdur → tiroid/akciğer toksisitesi çok daha az (ancak nadir ILD/pulmoner fibrozis bildirilmiştir!), kısa t½ (~24 sa), AMA NYHA IV / dekompanse KKY (ANDROMEDA) ve kalıcı AF'de (PALLAS) KONTRENDİKE!",
           "memoryTag": "İyotsuz DRONE — KKY & Kalıcı AF'de düşer!"
         }
       ]
@@ -2062,7 +2063,7 @@
           "drugId": "dronedarone",
           "recallQuestion": "İyot zırhını atmış ama fırtına uyarılı bu drone hangi '-arone' ilacıdır ve hangi iki durumda yasaktır?",
           "memoryCue": "DRONE-daron → İyotsuz hafif Amiodaron analoğu; NYHA IV/dekompanse KKY (ANDROMEDA) ve kalıcı AF'de (PALLAS) düşer!",
-          "pharmacologyNote": "Tiroid/akciğer toksisitesi az, t½ ~24 sa; hepatotoksisite ve OCT2 ile yalancı kreatinin↑ yapabilir."
+          "pharmacologyNote": "Tiroid/akciğer toksisitesi çok daha az (nadir ILD/fibrozis bildirilmiş), t½ ~24 sa; hepatotoksisite ve OCT2 ile yalancı kreatinin↑ yapabilir."
         },
         {
           "id": "hs-c3-sot",
@@ -2192,8 +2193,8 @@
     },
     {
       "id": "fda-multaq",
-      "citation": "FDA Prescribing Information: Multaq (dronedarone tablets), Boxed Warning, Contraindications & Clinical Pharmacology.",
-      "note": "NYHA IV / yakın dekompanse KKY ve kalıcı AF kara kutu uyarısı, hepatotoksisite ve OCT2 tübüler sekresyon inhibisyonuna bağlı benign kreatinin artışı.",
+      "citation": "FDA Prescribing Information & EMA SmPC: Multaq (dronedarone tablets), Boxed Warning, Contraindications, Postmarketing Pulmonary Toxicity & Clinical Pharmacology.",
+      "note": "NYHA IV / yakın dekompanse KKY ve kalıcı AF kara kutu uyarısı, hepatotoksisite, pazarlama sonrası nadir interstisyel akciğer hastalığı/pnömonit/pulmoner fibrozis bildirimleri ve OCT2 tübüler sekresyon inhibisyonuna bağlı benign kreatinin artışı.",
       "url": "https://www.accessdata.fda.gov/scripts/cder/daf/"
     },
     {

@@ -216,6 +216,7 @@ export function getDrugProgress(state: UserState, drugId: string): DrugProgress 
 
 export interface ReviewOutcomeMeta {
   advanced: boolean;
+  maintainedMaxMastery: boolean;
   blockedBySameDayOrEarly: boolean;
   cappedByCue: boolean;
   verifiedFromLegacy: boolean;
@@ -253,20 +254,39 @@ export function evaluateReviewResult(
 
   const meta: ReviewOutcomeMeta = {
     advanced: false,
+    maintainedMaxMastery: false,
     blockedBySameDayOrEarly: false,
     cappedByCue: false,
     verifiedFromLegacy: false,
   };
 
   if (remembered) {
+    const isDue = dim.nextReviewAt === 0 || now >= dim.nextReviewAt;
+
     if (dim.level >= maxLevelForCue) {
       // NEVER demote a higher-level card just because the student practiced with cues!
       nextLevel = dim.level;
-      if (dim.level < 5 && cueLevel !== 'none') {
-        meta.cappedByCue = true;
-      }
-      if (nextReviewAt === 0) {
-        nextReviewAt = now + INTERVALS_MS[nextLevel];
+
+      if (dim.level === 5 && cueLevel === 'none') {
+        // Max mastery (5/5) uncued review:
+        // When due, reschedule 14 days forward so mastered cards leave the due queue!
+        // When reviewed early before due, count as extra practice without prematurely pushing nextReviewAt.
+        if (isDue) {
+          nextReviewAt = now + INTERVALS_MS[5];
+          meta.maintainedMaxMastery = true;
+        } else {
+          meta.blockedBySameDayOrEarly = true;
+        }
+      } else {
+        if (dim.level < 5 && cueLevel !== 'none') {
+          meta.cappedByCue = true;
+        }
+        // If at the cue cap itself (e.g. level 1 with full cue, or level 2 with minimal cue) and due,
+        // reschedule for that level's interval so the due queue doesn't stall;
+        // if strictly above the cue cap (e.g. level 4 practiced with full cue), do NOT postpone a due uncued test!
+        if (nextReviewAt === 0 || (dim.level === maxLevelForCue && isDue)) {
+          nextReviewAt = now + INTERVALS_MS[nextLevel];
+        }
       }
     } else if (dim.level === 0) {
       // First successful recall moves 0 -> 1
@@ -288,7 +308,6 @@ export function evaluateReviewResult(
       meta.advanced = true;
       meta.verifiedFromLegacy = true;
     } else {
-      const isDue = dim.nextReviewAt === 0 || now >= dim.nextReviewAt;
       const isDifferentDay = lastLevelUpDay !== today;
 
       // Level 1 -> 2 requires either due interval (>= 4h) OR a different calendar day.

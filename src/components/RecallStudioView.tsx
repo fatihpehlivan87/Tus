@@ -151,6 +151,10 @@ export const RecallStudioView: React.FC<RecallStudioViewProps> = ({
       setLastFeedback(
         `${currentDrug.name} ipucusuz doğrulandı → Kanıtlanmış Ustalık (Seviye 3/5)!`
       );
+    } else if (meta.maintainedMaxMastery) {
+      setLastFeedback(
+        `${currentDrug.name} kalıcı ustalığını (5/5) korudu — sonraki tekrar 14 gün sonra!`
+      );
     } else if (meta.blockedBySameDayOrEarly) {
       setLastFeedback(
         `${currentDrug.name} ek pratik olarak kaydedildi. Üst ustalık seviyesi vadesi gelmiş farklı günlerde ipucusuz hatırlamayla açılır.`
