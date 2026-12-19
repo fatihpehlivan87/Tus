@@ -3,7 +3,17 @@
 **Son Güncelleme:** 2026-12-19  
 **Aktif Dal:** `main`  
 **Canlı Adres:** https://pehlivancaai.space/tus/  
-**Durum:** V1.1.1 Tamamlandı — Son Kalite Kontrolü (Dronedaron ILD Nüansı & SRS Seviye 5/5 Düzeltmesi) Yayında
+**Durum:** V1.2 Devam Ediyor — Aşama 1 (Bütünsel Eğitim İçeriği, 7 Grup Hikâyesi, Mekanizma Hafızası & Rehber) Tamamlandı
+
+## V1.2 — Bütünsel İlaç ve Mekanizma Hafızası (İlerleme)
+- [x] **Aşama 1 — Eğitim İçeriği (`antiarrhythmics.json`, `pharmacology.ts`, `docs/ANTIARITMIK_OGRENME_REHBERI.md`):**
+  - 7 grubun tamamı (IA, IB, IC, II, III, IV, Sınıflandırma Dışı) için kısa (10–20 kelime), grup kimliği belirgin ve kelimeden gerçek ilaç isimlerini fonetik olarak geri çağıran toplu hafıza hikâyeleri, alternatif yöntemler ve kelime→ilaç eşleştirme haritaları oluşturuldu.
+  - Ortak mekanizmalar için yaratıcı hafıza metaforları ile bilimsel fizyoloji açıklamaları (Hızlı Yanıtlı Ventrikül/Purkinje vs. Yavaş Yanıtlı SA/AV Nodal şablonları + AP ≠ Yüzey EKG uyarısı) ayrıştırıldı.
+  - 21 ilacın tamamına ait ilaca özgü mekanizma farklılıkları (Amiodaron, Sotalol, Propafenon, Prokainamid/NAPA, İbutilid vs. Dofetilid, Adenozin, Digoksin, MgSO₄, Atropin vb.), 5 karşılaştırmalı mekanizma haritası ve 14 mekanizma hatırlama sorusu eklendi.
+  - Dürüst kapsam notu (7 grup, 21 çekirdek TUS ajanı) eklendi; V1.1.1 tıbbi doğrulamaları (20/20 test) korundu.
+- [ ] **Aşama 2 — Görsel Hafıza:** 3 yüksek etkili metinsiz grup illüstrasyonu + 2 ayrı fizyolojik aksiyon potansiyeli şablonu (Hızlı vs. Yavaş) ve ayrı yüzey EKG SVG sahnesi.
+- [ ] **Aşama 3 — Uygulama Entegrasyonu:** Grup seçildiğinde bütünsel 3 katmanlı grup kartı, görsel hatırlama modu, karşılaştırmalı mekanizma görünümü ve genişletilmiş hatırlama / migration desteği.
+- [ ] **Aşama 4 — Doğrulama & Güvenli Canlıya Alma:** Regresyon testleri, production build, `main` push ve yedekli `/var/www/tus` yayını.
 
 ## V1.1.1 Son Kalite Kontrolü
 - [x] **Tıbbi Doğruluk (Dronedaron & 21 İlaç Son Taraması):** FDA & EMA Multaq monografları doğrulandı; Dronedaron'un iyotsuz yapısıyla tiroid/akciğer toksisitesinin Amiodaron'a kıyasla belirgin düşük olduğu korunurken, pazarlama sonrası nadir **interstisyel akciğer hastalığı / pnömonit / pulmoner fibrozis** bildirimleri JSON, rehber, karşılaştırma ve görsel sahneye eklendi. Lidokain ve Esmolol alternatif açıklamalarındaki iki küçük kesinlik ifadesi de yumuşatıldı.

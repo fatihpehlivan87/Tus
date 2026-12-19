@@ -10,6 +10,40 @@ export interface StemRule {
   sourceNote?: string;
 }
 
+export interface GroupWordMapping {
+  storyPhrase: string;
+  phoneticBridge: string;
+  drugId: string;
+  drugName: string;
+  uniqueMechanismCue: string;
+  signatureSideEffect: string;
+}
+
+export interface GroupMechanismMemory {
+  physiologyTemplate: 'fast-response' | 'slow-response' | 'mixed';
+  templateLabel: string;
+  metaphorTitle: string;
+  metaphorStory: string;
+  channelOrReceptor: string;
+  ionFlux: string;
+  cellType: string;
+  apPhaseDetail: string;
+  conductionAndRefractoriness: string;
+  ecgRelationship: string;
+  nonEcgDisclaimer: string;
+}
+
+export interface GroupHolisticMemory {
+  groupAnchor: string;
+  shortStory: string;
+  alternativeStory?: string;
+  wordMappings: GroupWordMapping[];
+  confusionGuard: string;
+  illustrationPath?: string;
+  illustrationAlt?: string;
+  illustrationSymbols?: { symbol: string; meaning: string }[];
+}
+
 export interface DrugGroup {
   id: GroupId;
   name: string;
@@ -27,6 +61,8 @@ export interface DrugGroup {
     story: string;
     memberCues: string[];
   };
+  holisticMemory: GroupHolisticMemory;
+  mechanismMemory: GroupMechanismMemory;
   accent: 'indigo' | 'sky' | 'violet' | 'emerald' | 'amber' | 'rose' | 'slate';
   commonMechanisms: string[];
   commonSideEffects: string[];
@@ -129,11 +165,38 @@ export interface ReferenceItem {
   url?: string;
 }
 
+export interface GroupComparisonItem {
+  id: string;
+  title: string;
+  groupOrDrugTags: string[];
+  whyTheyDiffer: string;
+  memoryContrast: string;
+  rows: {
+    label: string;
+    mechanism: string;
+    apAndEcg: string;
+    clinicalTakeaway: string;
+  }[];
+}
+
+export interface MechanismRecallChallenge {
+  id: string;
+  category: 'group-mechanism' | 'drug-unique' | 'mechanism-to-drug' | 'comparison';
+  prompt: string;
+  cueMinimal: string;
+  cueFull: string;
+  acceptedDrugIds?: string[];
+  acceptedGroupIds?: GroupId[];
+  modelAnswer: string;
+  whyExplanation: string;
+}
+
 export interface TopicPack {
   id: string;
   title: string;
   subtitle: string;
   version: string;
+  scopeNote: string;
   disclaimer: string;
   memoryFramework: {
     title: string;
@@ -143,7 +206,9 @@ export interface TopicPack {
   groups: DrugGroup[];
   drugs: Drug[];
   comparisons: ComparisonPair[];
+  groupComparisons: GroupComparisonItem[];
   sideEffectChallenges: SideEffectChallenge[];
+  mechanismChallenges: MechanismRecallChallenge[];
   visualScenes: VisualScene[];
   references: ReferenceItem[];
 }
@@ -176,6 +241,12 @@ export interface GroupRecallRecord {
   lastAttemptAt: number;
 }
 
+export interface MechanismRecallRecord {
+  attempts: number;
+  correctCount: number;
+  lastAttemptAt: number;
+}
+
 export interface UserState {
   schemaVersion?: number;
   progress: Record<string, DrugProgress>;
@@ -183,7 +254,9 @@ export interface UserState {
   ratings: Record<string, MemoryRating>;
   customMnemonics?: Record<string, string>;
   memoryPreference?: Record<string, MemoryChoice>;
+  groupMemoryPreference?: Record<string, 'primary' | 'alternative'>;
   groupRecall?: Record<string, GroupRecallRecord>;
+  mechanismRecall?: Record<string, MechanismRecallRecord>;
   mistakes: {
     drugId: string;
     dimension: MasteryDimension;

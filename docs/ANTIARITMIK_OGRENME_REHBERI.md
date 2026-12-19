@@ -1,236 +1,209 @@
-# FarmakoHafıza – TUS | Antiaritmik İlaçlar Öğrenme Rehberi (V1.1)
+# FarmakoHafıza – TUS | Antiaritmik İlaçlar Bütünsel Öğrenme Rehberi (V1.2)
 
-> **Eğitim Uyarısı:** Bu rehber yalnızca TUS (Tıpta Uzmanlık Eğitimi Giriş Sınavı) hazırlığı ve tıp eğitimi amaçlıdır; klinik karar destek sistemi değildir. V1.1 sürümündeki tüm ilaç bilgileri, istisnalar, WHO INN kökleri ve kontrendikasyonlar birincil kaynaklardan (FDA/EMA resmi monografları, WHO INN Stem Book `WHO/EMP/RHT/TSN/2018.1`, 2023 ACC/AHA/ACCP/HRS AF Kılavuzu, 2019 ESC SVT Kılavuzu, Katzung, Goodman & Gilman, NCBI StatPearls) doğrulanmıştır.
-
----
-
-## 1. Kalıcı Öğrenme Mimarisi — Bu Rehber Nasıl Kullanılır?
-
-Sınavdan günler sonra **ipucu olmadan** hem grup üyelerini eksiksiz sayabilmek hem de ilaç ↔ grup ↔ mekanizma ↔ yan etki arasında çift yönlü geçiş yapabilmek için her konu **3 katmanda** düzenlenmiştir:
-
-1. **Grup Bazlı Mikro-Sahne (Önce Bütünü Gör):** "Sınıf IA'da hangi ilaçlar vardı?" sorusu için her grubun tüm üyeleri tek bir somut, karıştırılmaz mikro-sahnede birleştirilir.
-2. **Hızlı Hatırlama + Gerçek WHO INN Kökü:** Resmi bilimsel kökler (`-olol`, `-caine` / `-cain-`, `-arone`, `-tilide`, `-pamil`) ile yaratıcı Türkçe somut çağrışımlar kesin olarak ayrılır. Tek baş harf + soyut sıfat kodlamalarından (özellikle 5 tane **D** ilacında: *Disopiramid, Dronedaron, Dofetilid, Diltiazem, Digoksin*) özellikle kaçınılır.
-3. **Mekanizmadan Çıkarım vs. Saf Ezber Ayrımı:** Mekanizmadan mantıkla çıkacak etkiler için ezber bütçesi harcanmaz; ezber bütçesi **istisnalara, imza yan etkilere ve bağlamsal kontrendikasyon eşiklerine** ayrılır.
+> **Kapsam ve Eğitim Uyarısı:** Bu rehber yalnızca TUS (Tıpta Uzmanlık Eğitimi Giriş Sınavı) hazırlığı ve tıp eğitimi amaçlıdır; klinik karar destek sistemi değildir. Bu çalışma listesi TUS çekirdek müfredatından seçilmiş **7 ilaç grubu ve 21 temel antiaritmik / ritim yönetimi ajanını** kapsar; dünyadaki tüm antiaritmik ilaçların eksiksiz listesi değildir. Tüm tıbbi bilgiler, istisnalar, WHO INN kökleri ve kontrendikasyonlar birincil kaynaklardan (FDA/EMA resmi monografları, WHO INN Stem Book `WHO/EMP/RHT/TSN/2018.1`, 2023 ACC/AHA/ACCP/HRS AF Kılavuzu, 2019 ESC SVT Kılavuzu, Katzung, Goodman & Gilman, NCBI StatPearls) doğrulanmıştır. *(Not: Bu sürümde geliştirilen yaratıcı hafıza hikâyeleri bilişsel psikoloji ilkelerine göre tasarlanmıştır; gerçek öğrencilerle sistematik saha testi henüz yapılmamıştır.)*
 
 ---
 
-## 2. Ana Çerçeve: "Kardiyak Elektrik Santrali" (5 Fizyolojik İstasyon)
+## 1. Bütünsel 3 Katmanlı Hafıza Mimarisi
 
-| İstasyon | Fizyolojik Karşılık | İlaç Grubu | Ana EKG Etkisi | Grup Mikro-Sahnesi (Tüm Üyeler) |
-| :--- | :--- | :--- | :--- | :--- |
-| **1. Hızlı Na⁺ Şalter Odası** | Faz 0 (Hızlı depolarizasyon) | **Sınıf I** (IA, IB, IC) | IA: QRS↑, QT↑<br>IB: Değişmez / QT↓<br>IC: QRS↑↑↑ | **IA:** Çölde Uzayan 3 Eski Gölge<br>**IB:** Acilde IV Şırınga + Eve Giderken Meksika Kapsülü<br>**IC:** Pürüzsüz Yolda 2 Ağır El Freni (CAST Yasak!) |
-| **2. Sempatik Gaz Freni** | SA/AV Düğüm Faz 4 | **Sınıf II** (β-blokerler) | PR↑, kalp hızı↓ | **3 `-olol` Pedalı:** Çift Pedal, Tek Hat Metro, 9 Dk Kum Saati *(Sotalol Sınıf III'te!)* |
-| **3. Potasyum Repolarizasyon Barajı** | Faz 3 (Repolarizasyon) | **Sınıf III** (Repolarizasyon uzatanlar) | QT↑↑ (APD & ERP↑) | **Barajdaki 2 + 1 + 2 Nöbetçi:** 2 `-aron` (Dev + Drone) + 1 `-olol` (Sotalol) + 2 `-tilid` (İğne + 3 Gün Oda) |
-| **4. Kalsiyum AV Geçidi** | AV/SA Düğüm Faz 0 & 2 | **Sınıf IV** (Non-DHP Ca²⁺) | PR↑, kalp hızı↓ | **AV Kapısında 2 Kilit** (`-dipin`ler dışarıda!): Ağır Demir Kilit (`Verapamil`) + Terazi Dili (`Diltiazem`) |
-| **5. Acil Kontrol Odası** | A₁, Na⁺/K⁺-ATPaz, İyon, M₂ | **Sınıflandırma Dışı** | İlaçlara özel | **4 Acil Buton:** `<10 sn` Reset (`Adenozin`), Sarı-Yeşil Pompa (`Digoksin`), Burgu Söndürücü (`MgSO₄`), Vagus Makası (`Atropin`) |
+**Çift Yönlü Öğrenme Ağı:**  
+`Grup Kimliği ↔ Tüm İlaç İsimleri ↔ Ortak Mekanizma ↔ İlaca Özgü Mekanizma ↔ Önemli Yan Etkiler`
+
+1. **Katman 1 — Grup Kimliği ve Toplu İlaç Ezberi (10–20 Kelime):** Her grubun bütün üyelerini yalnızca yan etki nesneleriyle değil, **doğrudan gerçek ilaç isimlerini fonetik ve anlamlı biçimde geri çağıran** kısa bir hikâyede toplar.
+2. **Katman 2 — Ortak Mekanizma (Yaratıcı Metafor + Ayrı Bilimsel Fizyoloji):** Hafıza metaforu, gerçek fizyolojik açıklamadan açıkça ayrılır. **Hızlı yanıtlı (ventrikül/Purkinje)** hücrelerle **yavaş yanıtlı (SA/AV düğüm)** hücrelerin aksiyon potansiyelleri birbirine karıştırılmaz; yüzey EKG’nin tek hücre aksiyon potansiyeli olmadığı vurgulanır.
+3. **Katman 3 — İlaca Özgü Mekanizmalar, İstisnalar ve Yan Etkiler:** Grubun ortak kuralı her ilaçta tekrar ezberletilmez; yalnızca gruptan ayrılan mekanizmalar, imza yan etkiler ve sınav tuzakları bağlanır.
 
 ---
 
-## 3. Resmi WHO INN İsim Kökleri vs. Yaratıcı Çağrışımlar
+## 2. Hızlı Özet: 7 Grup Toplu İlaç Ezber Hikâyeleri
 
-Aşağıdaki tablo **yalnızca resmi WHO INN Stem Book (`WHO/EMP/RHT/TSN/2018.1`)** tanımlarını içerir; yaratıcı Türkçe çağrışımlarla karıştırılmamalıdır:
+| Grup | Grup Kimliği Çapası | Kısa Toplu Hafıza Hikâyesi | Kapsanan İlaçlar (21/21) |
+| :--- | :--- | :--- | :--- |
+| **Sınıf IA** (3) | **1A** = "A" harfi Piramit; gölge UZAR (APD↑, QT↑) | *"1A'da **PRO KAHİN AMİT**, **DİSKO PİRAMİDİNDE** kınakına içip **KİNİNİ DİNDİRDİ**."* | Prokainamid, Disopiramid, Kinidin |
+| **Sınıf IB** (2) | **1B** = **B**ozuk (iskemik) ventrikül + **B**üzüşen APD↓ + **B**eyin (SSS) | *"1B Acilinde **LİDER DOKTOR** lokal **`-kain`** iğnesiyle krizi KISALTTI, taburcuda **'MEKSİKA'YA İLETİN'** kapsülünü yutturdu."* | Lidokain, Meksiletin |
+| **Sınıf IC** (2) | **1C** = **C**AST yasağı + **C**iddi fren (QRS↑↑↑) + **Ç**atlak kalpte takla | *"1C Pistinde **FELEĞİ ŞAŞIRTAN `-cain-`** pilotu ile **PROPA-GANDA FENOMENİ**, çatlak yolda ağır frenle takla attı!"* | Flekainid, Propafenon |
+| **Sınıf II** (3) | **Sınıf 2** Gaz Odası + 3 **`-olol`** pedalı *(Sotalol Sınıf III'te!)* | *"Sınıf 2 Gaz Odasında **PRO PRANGALI**, **METRO'daki PRO** ve 9 dakikalık **ESEN MOLA** üç **`-olol`** pedalına bastı!"* | Propranolol, Metoprolol, Esmolol |
+| **Sınıf III** (5) | **3. Faz** K⁺ Barajı — **2+1+2** nöbetçi (`2 -aron + 1 -olol + 2 -tilid`) | *"3. Faz K⁺ Barajında **AMİRAL İYOT** ile **DRONE**'u, **SOTA**'ya yatmış **`-olol`**, **'İĞNE BU!'** diyen **`-tilid`** ve **DOKTOR FETHİ `-tilid`** nöbet tutar!"* | Amiodaron, Dronedaron, Sotalol, İbutilid, Dofetilid |
+| **Sınıf IV** (2) | **Sınıf 4** Kalsiyum AV Kapısı (`-dipin`ler kapı dışında!) | *"Sınıf 4 Kalsiyum AV Kapısında `-dipin`ler dışarıda; **'VERMEM!'** diyen **`-pamil`** kilidi ve **DİLİ TİTİZ ZEMİN** terazisi bekler!"* | Verapamil, Diltiazem |
+| **Sınıf Dışı** (4) | **5. Acil Kontrol Odası** (Vaughan Williams I–IV dışı 4 özel araç) | *"Sınıf Dışı Acil Masasında 4 özel araç: **ADENİN 'NO!' ZİNCİRİ**, **DİJİTAL OKLU** pompa, **MAGNEZYUM** burgu söndürücüsü ve kalbi **'AT!' diye PİMLEYEN Atropa**!"* | Adenozin, Digoksin, Magnezyum Sülfat, Atropin |
+
+---
+
+## 3. Bilimsel Fizyoloji Temeli — İki Ayrı Aksiyon Potansiyeli Şablonu ve Yüzey EKG
+
+> **Kritik Bilimsel Kural:** Ventrikül/Purkinje aksiyon potansiyeli ile SA/AV düğüm aksiyon potansiyeli **aynı fizyolojik mekanizmaya sahip değildir** ve **yüzey EKG tek bir hücrenin aksiyon potansiyeli değildir** (tüm kalp kasının zamansal ve mekânsal toplam elektriksel vektörüdür).
+
+| Özellik | Şablon A: Hızlı Yanıtlı Non-Pacemaker Hücreler *(Ventrikül Miyokardı, Atriyum, Purkinje)* | Şablon B: Yavaş Yanıtlı Pacemaker / Nodal Hücreler *(SA Düğüm & AV Düğüm)* |
+| :--- | :--- | :--- |
+| **Dinlenme / Diyastol (Faz 4)** | Kararlı dinlenme potansiyeli (~`-90 mV`, `IK1`) | Spontan diyastolik depolarizasyon (~`-60 mV` → eşik): `If` (funny `Na⁺`) + `ICa,T` + azalan `K⁺` çıkışı |
+| **Depolarizasyon (Faz 0)** | **Hızlı voltaj-kapılı `Na⁺` girişi (`INa`)** → çok dik yükseliş, hızlı iletim | **L-tipi `Ca²⁺` girişi (`ICa,L`)** → yavaş eğimli yükseliş *(hızlı `Na⁺` baskın DEĞİL!)* |
+| **Faz 1 & Faz 2 Platosu** | Faz 1 (`Ito` `K⁺` çıkışı) + Faz 2 Platosu (`ICa,L` girişi = `K⁺` çıkışı) | Belirgin Faz 1 ve Faz 2 platosu **YOKTUR** |
+| **Repolarizasyon (Faz 3)** | Gecikmiş doğrultucu **`K⁺` çıkışı (`IKr`, `IKs`)** → APD ve ERP’yi belirler | **`K⁺` çıkışı** ile maksimum diyastolik potansiyele dönüş |
+| **Başlıca Etkileyen Gruplar** | **Sınıf I** (Faz 0 `Na⁺`: IA, IB, IC) ve **Sınıf III** (Faz 3 `K⁺`) | **Sınıf II** (β₁→↓cAMP→Faz 4 `If`↓ & AV `Ca²⁺`↓), **Sınıf IV** (Nodal Faz 0 `Ca²⁺`↓), **Adenozin**, **Digoksin (vagal)**, **Atropin** |
+| **Yüzey EKG Yansıması** | **QRS** (ventriküler depolarizasyon: IC↑↑↑, IA↑) • **QT** (depolarizasyon + repolarizasyon: III↑↑, IA↑; IB↓/sabit) | **Kalp hızı / RR** (SA Faz 4) • **PR aralığı** (AV düğüm gecikmesi: II↑, IV↑, Digoksin↑; Atropin↓) |
+
+---
+
+## 4. Resmi WHO INN İsim Kökleri vs. Yaratıcı Çağrışımlar
+
+Aşağıdaki tablo **yalnızca resmi WHO INN Stem Book (`WHO/EMP/RHT/TSN/2018.1`)** tanımlarını içerir:
 
 | Resmi WHO INN Kökü | Resmi WHO INN Tanımı | Kapsanan İlaçlar | Kritik İstisna / Sınav Tuzağı |
 | :--- | :--- | :--- | :--- |
-| **`-olol`** | β-adrenoreseptör antagonistleri (propranolol tipi) | Propranolol, Metoprolol, Esmolol | **Sotalol** gerçek bir non-selektif β-blokerdir (`-olol`) ancak güçlü IKr K⁺ blokajı nedeniyle Vaughan Williams'ta **Sınıf III (II+III)** altında yer alır. |
-| **`-caine`** *(son ek)*<br>**`-cain-`** *(iç ek / infiks)* | `-caine`: Lokal anestezikler<br>`-cain-`: Prokainamid/lidokain türevi **Sınıf I antiaritmikler** | Lidokain (`-caine`, IB)<br>Prokainamid (`-cain-`, IA)<br>**Flekainid** (`-cain-`, IC) | **Flekainid** içindeki `-cain-` rastlantı değil, resmi WHO INN Sınıf I antiaritmik infiksidir! Prokainamid'deki `-amid` ise esterazlara dayanıklı amid bağını gösterir. |
-| **`-arone` (`-aron`)** | Antiaritmikler (amiodaron türevleri; tarihsel olarak bazı CCB/ürikozürik benzaron türevlerinde de bulunur) | Amiodaron, Dronedaron | Amiodaron içindeki **`iod`** ağırlığının ~%37'sini oluşturan gerçek **iyot** içeriğini gösterir; Dronedaron iyot atomları çıkarılmış analogdur. |
-| **`-tilide` / `-ilide` (`-tilid`)** | Sınıf III antiaritmikler, sematilid türevleri (repolarizasyonu uzatanlar) | İbutilid, Dofetilid | **Kritik düzeltme:** WHO INN tanımı "saf IKr blokeri" **DEĞİLDİR**! Yalnızca **Dofetilid** saf IKr blokeridir; **İbutilid** FDA monografına göre yavaş içe doğru (ağırlıklı Na⁺) akımı aktive eder + IKr blokajı yapar. |
-| **`-pamil`** | Koroner vazodilatörler / kalsiyum kanal blokerleri, verapamil türevleri | Verapamil | **`-dipin`** (amlodipin, nifedipin) damar seçicidir ve refleks taşikardi yapar → **antiaritmik DEĞİLDİR!** Diltiazem benzotiazepindir (`-pamil` taşımaz ama Sınıf IV'tür). |
+| **`-olol`** | β-adrenoreseptör antagonistleri (propranolol tipi) | Propranolol, Metoprolol, Esmolol | **Sotalol** gerçek bir non-selektif β-blokerdir (`-olol`) ancak güçlü `IKr` blokajı nedeniyle **Sınıf III (II+III)** altında yer alır. |
+| **`-caine`** *(son ek)*<br>**`-cain-`** *(iç ek / infiks)* | `-caine`: Lokal anestezikler<br>`-cain-`: Prokainamid/lidokain türevi **Sınıf I antiaritmikler** | Lidokain (`-caine`, IB)<br>Prokainamid (`-cain-`, IA)<br>**Flekainid** (`-cain-`, IC) | **Flekainid** içindeki `-cain-` resmi WHO INN Sınıf I infiksidir! Prokainamid’deki `-amid` esterazlara dayanıklı amid bağını gösterir. |
+| **`-arone` (`-aron`)** | Antiaritmikler (amiodaron türevleri) | Amiodaron, Dronedaron | Amiodaron içindeki **`iod`** ağırlığının ~%37’sini oluşturan gerçek **iyot** içeriğini gösterir; Dronedaron iyotsuz analogdur. |
+| **`-tilide` / `-ilide` (`-tilid`)** | Sınıf III antiaritmikler, sematilid türevleri (repolarizasyonu uzatanlar) | İbutilid, Dofetilid | WHO INN tanımı "saf `IKr` blokeri" **DEĞİLDİR**! Yalnızca **Dofetilid** saf `IKr` blokeridir; **İbutilid** FDA monografına göre yavaş içe doğru (ağırlıklı `Na⁺`) akımı aktive eder + `IKr` blokajı yapar. |
+| **`-pamil`** | Koroner vazodilatörler / kalsiyum kanal blokerleri, verapamil türevleri | Verapamil | **`-dipin`** (amlodipin, nifedipin) damar seçicidir ve refleks taşikardi yapar → **antiaritmik DEĞİLDİR!** Diltiazem benzotiazepindir (`-pamil` taşımaz ama Sınıf IV’tür). |
 
 ---
 
-## 4. "5 D İlacı" Çakışma Önleyici Tablo
+## 5. Grup Bazlı Bütünsel Öğrenme Kartları (Katman 1 → 2 → 3)
 
-Aynı harfle başlayan 5 ilacı (`Disopiramid, Dronedaron, Dofetilid, Diltiazem, Digoksin`) asla "D = ..." diye ezberlemeyin. Her birinin tamamen farklı bir **somut nesnesi** vardır:
+### GRUP 1 — Sınıf IA (Orta Na⁺ + K⁺ Kanal Blokerleri)
 
-| İlaç | Sınıf | Somut Nesne / İmge | İmza Bilgi |
-| :--- | :--- | :--- | :--- |
-| **Disopiramid** | Sınıf IA | **Piramit Çölü** | En güçlü antikolinerjik kuruluk + en güçlü negatif inotropi (KKY yasak, HOKM faydalı) |
-| **Dronedaron** | Sınıf III (I–IV) | **İyotsuz DRONE** | Tiroid/akciğer toksisitesi Amiodaron'dan çok daha az (nadir ILD/fibrozis bildirilmiş!), ama NYHA IV/dekompanse KKY & kalıcı AF fırtınasında düşer |
-| **Dofetilid** | Sınıf III (Saf IKr) | **DOktor Odası (3 Gün) + Böbrek Kapısı** | Tek **saf IKr** blokeri, oral idame; CrCl < 20 ve 5 yasaklı etkileşim |
-| **Diltiazem** | Sınıf IV | **Terazi DİLİ** | Kalp (Verapamil) ile damar (Nifedipin) arasında orta denge; acilde IV AF hız kontrolü |
-| **Digoksin** | Sınıf Dışı | **Sarı-Yeşil Yüksükotu Pompası** | Na⁺/K⁺-ATPaz kilitlenir (Na⁺ çıkamaz, K⁺ giremez → Ca²⁺↑) + vagus↑ + ksantopsi |
-
----
-
-## 5. Grup Bazlı ve İlaç Bazlı Öğrenme Haritası
-
-### İSTASYON 1: SINIF I — Hızlı Sodyum (Na⁺) Kanal Blokerleri (Faz 0)
-
-**Ortak Grup Kuralı:** Voltaj kapılı hızlı Na⁺ kanallarını kullanım bağımlı (hızlı/depolarize dokuda güçlü) bloke ederler.
-- **IA:** Orta Na⁺ + K⁺ blokajı → **APD↑, ERP↑, QRS↑, QT↑** (TdP riski)
-- **IB:** Zayıf Na⁺, hızlı ayrışma, inaktif kanal seçici → **APD↓, QRS değişmez** (iskemik ventrikül)
-- **IC:** En güçlü Na⁺, en yavaş ayrışma → **QRS↑↑↑, APD değişmez** (yapısal kalpte/MI'da **CAST** yasak!)
+- **Katman 1 (Toplu İlaç Hikâyesi):** *"1A'da **PRO KAHİN AMİT**, **DİSKO PİRAMİDİNDE** kınakına içip **KİNİNİ DİNDİRDİ**."*
+  - **Grup Kimliği:** **1A** → Büyük **"A"** harfi bir **Piramit** gibidir; akşam güneşiyle gölgesi **UZAR** (`APD↑`, `ERP↑`, `QT↑` → TdP).
+  - **Kelime → Gerçek İlaç Eşleştirmesi:**
+    - `PRO KAHİN AMİT` → `Pro` + `Kahin (-kain-)` + `Amit (-amid)` = **Prokainamid**
+    - `DİSKO PİRAMİDİ` → `Dis(k)o` + `Piramid` = **Disopiramid**
+    - `KİNİNİ DİNDİRDİ (+kınakına)` → `Kini` + `Din` = **Kinidin**
+- **Katman 2 (Ortak Mekanizma):**
+  - *Hafıza Metaforu:* Giriş kapısı (`Na⁺`) yarı kısılır (Faz 0 orta yavaşlar → `QRS↑`), aynı anda çıkış kapısı (`K⁺`) da daraltılır → içeride kalma süresi uzar (`APD↑`, `QT↑`).
+  - *Bilimsel Fizyoloji (Hızlı Yanıtlı Hücre Şablonu):* Ventrikül/atriyum/Purkinje hücrelerinde orta hızlı `Na⁺` blokajı (Faz 0 `Vmax` orta↓ → iletim orta↓ → `QRS↑`) + `IKr` `K⁺` blokajı (Faz 3 uzar → `APD↑`, `ERP↑` → `QT↑` ve TdP riski).
+- **Katman 3 (İlaca Özgü Mekanizmalar & Önemli Yan Etkiler):**
+  1. **Prokainamid** (`-cain-` + `-amid`): Karaciğerde **NAT2** ile aktif **NAPA** (*N-asetilprokainamid*, saf Sınıf III) metabolitine dönüşür; böbrek yetmezliğinde NAPA birikince QT/TdP artar. Yavaş asetilatörlerde **ilaca bağlı lupus** (ANA+, anti-histon+, böbrek/SSS genelde korunur); agranülositoz. **Sınıf IA içinde belirgin antimuskarinik etkisi OLMAYAN tek ilaçtır** ve **hemodinamik stabil pre-eksitasyonlu AF (WPW)** tablosunda ilk basamak IV seçeneklerdendir (2023 ACC/AHA Class I).
+  2. **Disopiramid**: IA içinde **en güçlü antimuskarinik** (ağız kuruluğu, idrar retansiyonu, dar açılı glokom) ve **en güçlü negatif inotrop** (sistolik KKY’de kesin yasak; buna karşın **HOKM**’de çıkış yolu gradientini azaltmak için kullanılır!); hipoglisemi yapabilir.
+  3. **Kinidin** (*Cinchona / Kınakına*): Ek **`Ito` blokajı** (Flekainid’in aksine **Brugada sendromunda** tedavi seçeneği!) + orta antimuskarinik (AF/flutter’da tek başına verilirse AV geçişi paradoksal hızlandırabilir → önce AV bloker şart!) + α₁ blokaj (ortostatik hipotansiyon). İmza yan etkiler: **Çinkonizm** (tinnitus, bulanık görme, baş ağrısı), immün trombositopeni, diyare, güçlü CYP2D6/P-gp inhibisyonuyla **Digoksin↑**, ilk doz "kinidin senkobu" (TdP).
 
 ---
 
-#### Sınıf IA — Grup Mikro-Sahnesi: *"Çölde Uzayan 3 Eski Gölge"*
-> **Sahne:** Güneş batarken Mısır Çölü'ndeki **Piramit'in** gölgesi uzadıkça uzar (**APD↑, QT↑ → TdP**). Piramidin dibinde **kınakına kabuğu** kemirirken kulağı çınlayan kaşif (**Kinidin**), yanında yüzüne **lupus kelebeği** konmuş **NAPA tüpü** taşıyan doktor (**Prokainamid**) durur; kavurucu çöl piramidinin kendisi ise ağzı kurutup kalbi yoran **Disopiramid**'dir!
+### GRUP 2 — Sınıf IB (Zayıf / İnaktif Na⁺ Kanal Blokerleri — İskemi Seçici)
 
-1. **Kinidin** *(Sınıf IA — Cinchona / Kınakına alkaloidi)*
-   - **Hızlı Hatırlama:** *Kınakına Kabuğu* → **Çinkonizm** (tinnitus, baş ağrısı, bulanık görme) + **`Kini-DİN`** → P-gp inhibisyonuyla **Digoksin↑** | **EKG:** QRS↑, QT↑.
-   - **TUS Kritik Bilgi:** Orta Na⁺ + K⁺ (`IKr` & `Ito`) blokajı + orta antimuskarinik + α₁ blokaj (ortostatik hipotansiyon). **Tuzak:** Vagolitik etkisiyle AF/flutter'da tek başına verilirse AV geçişi paradoksal hızlandırabilir (önce AV bloker şart!). `Ito` blokajıyla **Brugada sendromunda** (Flekainid'in aksine!) tedavi seçeneğidir.
-   - **Ayrıntı / Etkileşim:** İmmün trombositopeni, diyare, güçlü CYP2D6 & P-gp inhibisyonu, ilk dozlarda bile "kinidin senkobu" (TdP).
-
-2. **Prokainamid** *(Sınıf IA — Aktif metabolit NAPA: Sınıf III | WHO INN: `-cain-` + `-amid`)*
-   - **Hızlı Hatırlama:** **Prokain-Amid (PA)** → Karaciğerde **NA-PA** (*N-asetilprokainamid*, saf Sınıf III) + yüzünde **Lupus Kelebeği** — *IA içinde ağzı kurutmayan (antimuskariniksiz) tek ilaç!* | **EKG:** QRS↑, QT↑.
-   - **TUS Kritik Bilgi:** NAT2 yavaş asetilatörlerde **ilaca bağlı lupus** (ANA+, anti-histon+, böbrek/SSS genelde korunur); agranülositoz. **Hemodinamik stabil pre-eksitasyonlu AF (WPW)** tablosunda aksesuar yolu baskılayan ilk basamak IV seçeneklerdendir (2023 ACC/AHA Class I).
-   - **Ayrıntı:** Böbrek yetmezliğinde renal atılan NAPA birikerek QT/TdP riskini artırır; hızlı IV infüzyonda hipotansiyon yapar.
-
-3. **Disopiramid** *(Sınıf IA)*
-   - **Hızlı Hatırlama:** **Piramit Çölü (`Diso-PİRAMİD`)** → Çöl kuruluğu (en güçlü **antikolinerjik**) + kalbi yoran derin **negatif inotropi** | **EKG:** QRS↑, QT↑.
-   - **TUS Kritik Bilgi:** **Sistolik KKY'de kesin kontrendike**, buna karşın negatif inotrop etkisinden yararlanılarak **HOKM'de** çıkış yolu gradientini azaltmada kullanılır! Hipoglisemi yapabilir.
-   - **Ayrıntı:** Dar açılı glokom, BPH/idrar retansiyonu ve uzun QT'de kontrendikedir.
+- **Katman 1 (Toplu İlaç Hikâyesi):** *"1B Acilinde **LİDER DOKTOR** lokal **`-kain`** iğnesiyle krizi KISALTTI, taburcuda **'MEKSİKA'YA İLETİN'** kapsülünü yutturdu."*
+  - **Grup Kimliği:** **1B** = 3 "B" → **B**ozuk (iskemik) ventrikül + **B**üzüşen/Kısalan APD + **B**eyin (SSS) yan etkisi!
+  - **Kelime → Gerçek İlaç Eşleştirmesi:**
+    - `LİDER DOKTOR + lokal -kain iğnesi` → `Lİ(der)` + `DO(ktor)` + `-kain` = **Lidokain**
+    - `'MEKSİKA'YA İLETİN' kapsülü` → `MEKS(ika)` + `İLETİN` = **Meksiletin**
+- **Katman 2 (Ortak Mekanizma):**
+  - *Hafıza Metaforu:* Sağlam atriyum kapılarına dokunmaz; yalnızca oksijensiz/depolarize ventrikülün arızalı `Na⁺` kapılarına hızla yapışıp hızla ayrılır (en hızlı ayrışma kinetiği) ve aksiyon süresini kısaltır (`APD↓`).
+  - *Bilimsel Fizyoloji (Hızlı Yanıtlı — İskemik Ventrikül Şablonu):* İnaktif `Na⁺` kanallarına yüksek afinite (en hızlı ayrışma) → normal atriyumda etkisiz, iskemik/depolarize ventrikülde seçici; geç `Na⁺` azalmasıyla Faz 3/`APD` **KISALIR** (`QRS` değişmez, `QT` değişmez veya kısalır).
+- **Katman 3 (İlaca Özgü Mekanizmalar & Önemli Yan Etkiler):**
+  4. **Lidokain** (`-caine` lokal anestezik): Çok yüksek hepatik ilk geçiş eliminasyonu nedeniyle **ORAL kullanılmaz (yalnızca IV)**. Post-MI akut VT/VF ve digoksin toksisitesi ventriküler aritmilerinde kullanılır; atriyal aritmilerde etkisizdir. Kardiyotoksisitesi en düşük Sınıf I’dir; **SSS toksisitesi** (perioral parestezi, tremor, dizartri, nöbet) ön plandadır.
+  5. **Meksiletin**: Düşük ilk geçişli **oral Lidokain analoğu**; kronik ventriküler aritmilerde ve geç `Na⁺` akımını (`INaL`) baskılayarak **Uzun QT Sendromu Tip 3’te (LQT3)** kullanılır. Yan etkiler: SSS (tremor, baş dönmesi) + GİS (bulantı, kusma).
 
 ---
 
-#### Sınıf IB — Grup Mikro-Sahnesi: *"Acilde IV Şırınga, Taburculukta Meksika Kapsülü"*
-> **Sahne:** Post-MI krizindeki iskemik ventriküle önce mideden geçemeyen lokal anestezik damar yolu takılır (**Lidokain** — sadece IV). Taburcu olurken hastanın cebine acılı **Meksika kapsülü** konur (**Meksiletin** — oral, mide bulandırır + baş döndürür, LQT3'te QT'yi kısaltır). İkisi de APD'yi kısaltır, atriyumda etkisizdir ve **SSS** yan etkisi yapar!
+### GRUP 3 — Sınıf IC (En Güçlü Na⁺ Kanal Blokerleri)
 
-4. **Lidokain** *(Sınıf IB | WHO INN: `-caine` lokal anestezik)*
-   - **Hızlı Hatırlama:** *Lokal anestezik beyne vurur (SSS), yüksek ilk geçişten dolayı mideden geçmez (**sadece IV**), krizdeki iskemik ventriküle koşar!* | **EKG:** QRS değişmez, APD↓.
-   - **TUS Kritik Bilgi:** Atriyal fibrilasyon/SVT'de **etkisizdir**; post-MI akut VT/VF ve digoksin toksisitesi ventriküler aritmilerinde kullanılır. Kardiyotoksisitesi en düşük Sınıf I'dir; perioral parestezi, tremor, dizartri, nöbet (SSS) ön plandadır.
-   - **Ayrıntı:** β-blokerler (hepatik kan akımını azaltarak) ve simetidin/amiodaron lidokain toksisitesini artırır.
-
-5. **Meksiletin** *(Sınıf IB)*
-   - **Hızlı Hatırlama:** **MEKS-iletin** → *Meksika biberli oral Lidokain kapsülü* (SSS tremor + GİS bulantı) | **EKG:** QRS değişmez, LQT3'te uzamış QT'yi kısaltır.
-   - **TUS Kritik Bilgi:** Oral biyoyararlanımlı Lidokain analoğu; kronik ventriküler aritmilerde ve geç Na⁺ akımını (`INaL`) baskılayarak **Uzun QT Sendromu Tip 3'te (LQT3)** kullanılır.
-
----
-
-#### Sınıf IC — Grup Mikro-Sahnesi: *"Sadece Pürüzsüz Yolda Ağır El Freni Çeken İki Spor Araba"*
-> **Sahne:** İki ağır el frenli spor araba (**QRS↑↑↑**) yalnızca pürüzsüz/sağlam kalpte sürülür; MI skarı veya yapısal çatlak varsa takla atarlar (**CAST çalışması**)! Biri **saf çelik plakalı** (**Flekainid** — β-blokaj yok), diğeri motorunda **metalik tatta Propranolol parçası** taşıyan (**Propafenon** — ek β-blokaj → astımda bronkospazm + metalik tat) araçtır!
-
-6. **Flekainid** *(Sınıf IC | WHO INN: `-cain-` Sınıf I infiksi)*
-   - **Hızlı Hatırlama:** **FLEK-ainid** → *Çelik Plaka (Flek) gibi en sert saf IC freni* (`-cain-` = Sınıf I!): Çatlak (MI/yapısal) veya Brugada kalbini kırar, sağlam kalpte "cepte hap"! | **EKG:** QRS↑↑↑, APD değişmez.
-   - **TUS Kritik Bilgi:** **CAST çalışması (1989):** Geçirilmiş MI / yapısal kalp hastalığında mortaliteyi artırdığı için kesin kontrendike. **Brugada sendromunda** SCN5A blokajıyla VF tetikleyebildiği için tedavi amaçlı kesin kontrendike (FDA Tambocor). Ek β-blokajı yoktur.
-   - **Ayrıntı:** Atriyal flutter'da 1:1 AV iletimi önlemek için AV düğüm blokeriyle kombine edilir; baş dönmesi ve bulanık görme yapabilir.
-
-7. **Propafenon** *(Sınıf IC + hafif Sınıf II β-blokaj)*
-   - **Hızlı Hatırlama:** **PROPA-fenon** → *PROPA-nolol yedek parçalı metalik IC freni* (ek β-blokaj + **metalik tat**) | **EKG:** QRS↑↑↑, PR↑.
-   - **TUS Kritik Bilgi:** Hem CAST kuralıyla yapısal kalp hastalığında/MI'da hem de ek β-blokajı nedeniyle **astım/KOAH'ta** bronkospazm riski taşır! CYP2D6 yavaş metabolizörlerinde β-blokaj etkileri belirginleşir; ağızda **metalik tat** bırakır.
+- **Katman 1 (Toplu İlaç Hikâyesi):** *"1C Pistinde **FELEĞİ ŞAŞIRTAN `-cain-`** pilotu ile **PROPA-GANDA FENOMENİ**, çatlak yolda ağır frenle takla attı!"*
+  - **Grup Kimliği:** **1C** = **C**AST çalışması yasağı + **C**iddi ağır fren (`QRS↑↑↑`) + **Ç**atlak/skarlı (MI) kalpte takla!
+  - **Kelime → Gerçek İlaç Eşleştirmesi:**
+    - `FELEĞİ ŞAŞIRTAN -cain- pilotu` → `Felek (Flek)` + `-cain-` (WHO INN Sınıf I infiksi) + `-id` = **Flekainid**
+    - `PROPA-GANDA FENOMENİ` → `PROPA` (+Propranolol çağrışımı!) + `FENON` = **Propafenon**
+- **Katman 2 (Ortak Mekanizma):**
+  - *Hafıza Metaforu:* Hızlı `Na⁺` giriş kapısına en ağır sürgüyü vurur ve en yavaş ayrılır (`QRS↑↑↑`). `K⁺` çıkışına dokunmadığı için `APD` değişmez; ancak skarlı/MI kalpte bu sert fren re-entry ölümüne (**CAST**) yol açar!
+  - *Bilimsel Fizyoloji (Hızlı Yanıtlı Hücre Şablonu):* En güçlü hızlı `Na⁺` blokajı ve en yavaş ayrışma kinetiği → Faz 0 `Vmax` en fazla düşer → iletim hızı↓↓↓, `QRS↑↑↑`, `APD`/`QT` belirgin değişmez. Atriyal flutter’da 1:1 AV iletim riski nedeniyle AV blokerle kombine edilir.
+- **Katman 3 (İlaca Özgü Mekanizmalar & Önemli Yan Etkiler):**
+  6. **Flekainid** (`-cain-`): **Saf Sınıf IC** (β-blokaj yok → astımda bronkospazm yapmaz). Yapısal normal kalpte "pill-in-the-pocket" AF; geçirilmiş MI/yapısal kalp hastalığı (**CAST**) ve **Brugada sendromunda** (`SCN5A` blokajı) mutlak kontrendike!
+  7. **Propafenon**: Sınıf IC’ye ek **hafif non-selektif β-bloker (Sınıf II)** aktivitesi vardır (CYP2D6 yavaş metabolizörlerinde belirginleşir) → hem CAST (MI/yapısal kalp) hem **astım/KOAH’ta bronkospazm** riski taşır! İmza yan etki: ağızda **metalik tat**.
 
 ---
 
-### İSTASYON 2: SINIF II — Beta-Adrenerjik Reseptör Blokerleri (SA/AV Faz 4)
+### GRUP 4 — Sınıf II (Beta-Adrenerjik Reseptör Blokerleri)
 
-#### Grup Mikro-Sahnesi: *"Sempatik Gaz Odasındaki 3 `-olol` Pedalı"*
-> **Sahne:** Kalbin gaz odasında 3 `-olol` pedalı durur: Solda kalbe ve akciğere birden basan eski **çift pedal** (**Propranolol** — β₁+β₂), ortada tek **metro hattından** kalbe giden standart pedal (**Metoprolol** — β₁, yüksek dozda 2. hat β₂'ye taşar!), sağda **9 dakikalık kum saatiyle** esinti gibi sönen acil IV pedal (**Esmolol** — eritrosit esterazı). *(Sotalol da `-olol` giyer ama K⁺ Barajında nöbet tutar!)*
-
-**Ortak Mekanizma & Kılavuz Notu:** β₁ blokaj → ↓cAMP → SA Faz 4 eğimi yatıklaşır, AV PR uzar. **Akut pre-eksitasyonlu AF (WPW)** tablosunda tüm β-blokerler AV düğümü bloke edip aksesuar yoldan VF tetikleyebileceği için **kontrendikedir (Class III: Harm — 2023 ACC/AHA & 2019 ESC)**! Hipoglisemide taşikardi/tremoru maskeler ama kolinerjik **terlemeyi** maskelemez.
-
-8. **Propranolol** *(Sınıf II — Non-selektif β₁+β₂ | WHO INN: `-olol`)*
-   - **Hızlı Hatırlama:** **PRO-pranolol** → *PROtotip Çift Pedal (β₁+β₂)*: Astımda yasak, lipofilik (kâbus/SSS), tirotoksikozda T4→T3 dönüşümünü inhibe eder | **EKG:** PR↑, hız↓.
-   - **TUS Kritik Bilgi:** Bronşiyal astımda mutlak kontrendike; konjenital LQT1/LQT2, tiroid fırtınası ve esansiyel tremorda temel ajandır.
-
-9. **Metoprolol** *(Sınıf II — Doza bağımlı β₁-selektif | WHO INN: `-olol`)*
-   - **Hızlı Hatırlama:** **METRO-pro-lol** → *Tek hatlı METRO (β₁ = 1 Kalp)*: Stabil HFrEF (süksinat) ve post-MI'da taşır; **yüksek dozda β₂'ye taşar**; **akut dekompanse KKY**'de durur! | **EKG:** PR↑, hız↓.
-   - **TUS Kritik Bilgi (FDA Toprol-XL):** β₁ selektivitesi mutlak değildir — yüksek plazma düzeylerinde β₂ reseptörlerini de bloke ederek bronkospazm yapabilir. **Stabil HFrEF**'de (metoprolol süksinat, düşük dozdan kademeli titrasyonla) mortaliteyi azaltırken, **akut dekompanse KKY** ve kardiyojenik şokta mutlak kontrendikedir!
-
-10. **Esmolol** *(Sınıf II — Ultra-kısa IV β₁-selektif | WHO INN: `-olol`)*
-    - **Hızlı Hatırlama:** **ES-molol** → *ESterazla ESinti gibi **9 dakikada** kaybolur (sadece IV)!* | **EKG:** PR↑, hız↓.
-    - **TUS Kritik Bilgi:** Karaciğer/böbrekten değil **eritrosit (RBC) sitozolik esterazları** ile hidrolize edilir; organ yetmezliğinde bile birikmez. Akut SVT, perioperatif taşikardi ve aort diseksiyonunda titre edilir.
+- **Katman 1 (Toplu İlaç Hikâyesi):** *"Sınıf 2 Gaz Odasında **PRO PRANGALI**, **METRO'daki PRO** ve 9 dakikalık **ESEN MOLA** üç **`-olol`** pedalına bastı!"*
+  - **Grup Kimliği:** **Sınıf II** = 2 Numaralı Sempatik Gaz Odası + resmi WHO INN **`-olol`** pedalları *(Not: Sotalol da `-olol` taşır ama Sınıf III K⁺ Barajındadır!)*.
+  - **Kelime → Gerçek İlaç Eşleştirmesi:**
+    - `PRO PRANGALI (-olol)` → `Pro` + `pran(ga)` + `-olol` = **Propranolol**
+    - `METRO'daki PRO (-olol)` → `Met(r)o` + `pro` + `-lol` = **Metoprolol**
+    - `9 dakikalık ESEN MOLA (-olol)` → `Es(en)` + `mol(a)` + `-ol` = **Esmolol**
+- **Katman 2 (Ortak Mekanizma):**
+  - *Hafıza Metaforu:* SA/AV düğüm kendi kendine tırmanan yavaş pillerdir (Faz 4). β₁ pedalı cAMP gaz telini kesince tırmanış rampası yatıklaşır (kalp hızı↓) ve AV geçidi yavaşlar (`PR↑`).
+  - *Bilimsel Fizyoloji (Yavaş Yanıtlı Pacemaker / Nodal Hücre Şablonu):* β₁ (Gs) blokajı → adenilat siklaz↓ → `↓cAMP` → SA Faz 4 `If` ve nodal `ICa,L`↓ → SA Faz 4 eğimi yatıklaşır (kalp hızı↓), AV iletim yavaşlar ve AV ERP uzar → `PR↑`. Tüm β-blokerler **akut pre-eksitasyonlu AF (WPW)** tablosunda kontrendikedir (Class III: Harm — 2023 ACC/AHA & 2019 ESC) ve hipoglisemide taşikardi/tremoru maskelerken kolinerjik **terlemeyi** maskelemez!
+- **Katman 3 (İlaca Özgü Mekanizmalar & Önemli Yan Etkiler):**
+  8. **Propranolol** (`-olol`): Non-selektif (`β₁+β₂`) çift pranga → **astımda mutlak kontrendike**, yüksek lipofilite (kâbus/SSS), periferde **5’-deiyodinaz (T4→T3↓)** inhibisyonu (tiroid fırtınası, LQT1/LQT2, esansiyel tremor).
+  9. **Metoprolol** (`-olol`): **Doza bağımlı β₁-selektif** (FDA Toprol-XL — yüksek dozlarda β₁ selektivitesi kaybolup β₂ bronkospazm yapabilir!). **Stabil HFrEF’de (metoprolol süksinat)** ve post-MI’da mortaliteyi azaltır; **AKUT dekompanse KKY** ve WPW’li AF’de mutlak kontrendikedir!
+  10. **Esmolol** (`-olol`): Karaciğer/böbrekten bağımsız **eritrosit (RBC) sitozolik esterazlarıyla** yıkılır (`t½ ~9 dk`), **yalnızca IV** titre edilir (akut SVT, perioperatif taşikardi, aort diseksiyonu).
 
 ---
 
-### İSTASYON 3: SINIF III — Repolarizasyonu Uzatan Ajanlar (K⁺ Barajı — Faz 3)
+### GRUP 5 — Sınıf III (Repolarizasyonu Uzatan Ajanlar — K⁺ Barajı)
 
-#### Grup Mikro-Sahnesi: *"K⁺ Barajındaki 5 Nöbetçi (2 + 1 + 2 Düzeni)"*
-> **Sahne:** Repolarizasyon Barajı'nda 5 nöbetçi durur: **(1–2) İki `-arone` kuzeni:** Tepeden tırnağa iyot zırhlı dev **Amiodaron** (4 sınıf birden, TdP nadir!) ve zırhını atmış hafif **DRONE** (**Dronedaron** — KKY & kalıcı AF fırtınasında düşer!). **(3) Ortada 1 `-olol` istisnası:** Baraja sızmış çift ajan **Sotalol** (yavaş nabızda QT patlar → yüksek TdP!). **(4–5) Sağda iki `-tilid` ikizi:** Acil IV **iğne** (**İbutilid** — yavaş içe Na⁺ + IKr, 4 sa monitör) ve **3 gün doktor odasında** oral başlayan tek saf IKr (**Dofetilid**)!
-
-11. **Amiodaron** *(Sınıf III Baskın — Çoklu: I + II + III + IV | WHO INN: `-arone` + `iod`)*
-    - **Hızlı Hatırlama:** *Tepeden Tırnağa İyotlu Dev (`~%37 iyot`)*: **Göz** (korneal mikrodeposit) → **Tiroid** (hipo/hiper) → **Akciğer** (**pulmoner fibrozis — en fatal!**) → **Karaciğer** (hepatit) → **Cilt** (mavi-gri + fotosensitivite) → **Kalp** (4 sınıf birden, QT↑ ama **TdP NADİR!**) | **EKG:** QT↑↑ (TdP nadir), PR↑, QRS↑.
-    - **TUS Kritik Bilgi:** Çok uzun yarı ömür (25–100 gün); PFT, TFT, KCFT takibi gerekir; CYP450 & P-gp inhibisyonuyla **Warfarin** ve **Digoksin** düzeyini artırır. **Güncel Kılavuz Tuzağı:** KKY'de güvenle kullanılabilir AMA **akut pre-eksitasyonlu AF (WPW)** tablosunda **IV Amiodaron kontrendikedir (Class III: Harm — 2019 ESC & 2023 ACC/AHA)**! *(Akut IV vs. kronik oral ayrımı: akut pre-eksitasyonlu AF'de AV blokajı nedeniyle IV/akut oral zararlıdır; kesin tedavi kateter ablasyonudur.)*
-
-12. **Dronedaron** *(Sınıf III Baskın — Çoklu: I + II + III + IV, İyotsuz | WHO INN: `-arone`)*
-    - **Hızlı Hatırlama:** **DRONE-daron** → *İyotsuz hafif DRONE*: Amiodaron'a kıyasla tiroid/akciğer toksisitesi çok daha az (t½ ~24 sa), ama **NYHA IV / yakın dekompanse KKY (ANDROMEDA)** ve **kalıcı AF (PALLAS)** fırtınasında çakılır! | **EKG:** QT↑, PR↑, hız↓.
-    - **TUS Kritik Bilgi (FDA & EMA Multaq):** İyot içermediği için tiroid/pulmoner toksisite belirgin azalmıştır **ancak akciğer riski sıfır değildir**: FDA ve EMA monograflarında pazarlama sonrası **nadir interstisyel akciğer hastalığı (ILD), pnömonit ve pulmoner fibrozis** bildirimleri yer alır (yeni dispne/kuru öksürükte değerlendirilir). Ciddi hepatotoksisite (ilk 6 ayda KCFT izlemi) ve renal **OCT2** tübüler sekresyon inhibisyonuna bağlı **GFR düşmeden yalancı serum kreatinin artışı** yapar; P-gp/CYP3A4 inhibisyonuyla Digoksin'i artırır.
-
-13. **Sotalol** *(Sınıf III + Sınıf II — Çift Mekanizmalı | WHO INN: `-olol` istisnası)*
-    - **Hızlı Hatırlama:** **SO-TA-lol** → *SOğutup yavaşlatan (`-olol`) ama TAbanda QT'yi patlatan (reverse use-dependent IKr → yüksek TdP!)* | **EKG:** QT↑↑ (yüksek TdP), PR↑, hız↓.
-    - **TUS Kritik Bilgi (FDA Betapace vs. Betapace AF):** Akciğer/tiroid organ toksisitesi yoktur, ancak yüksek TdP riski taşır ve böbrekten değişmeden atılır. **Endikasyona özel CrCl eşiği:** **AF/flutter idamesinde (`Betapace AF`) CrCl < 40 mL/dk MUTLAK kontrendikedir** (40–60 arası günde tek doz); **hayatı tehdit eden ventriküler aritmilerde (`Betapace`)** ise CrCl 30–59'da 24 saatte bir, CrCl 10–29'da 36–48 saatte bir doz aralığı uzatılarak yakın monitörizasyonla kullanılabilir.
-
-14. **İbutilid** *(Sınıf III — Yavaş İçe Na⁺ Aktivasyonu + IKr, Yalnızca IV | WHO INN: `-tilide`)*
-    - **Hızlı Hatırlama:** **İ-bu-TİLİD** → *Acilde İĞNE (yalnızca IV) ile atriyal flutter/AF çeviren, İÇERİ yavaş Na⁺ musluğunu açıp (+IKr bloke edip) **4 saat EKG'ye** bağlayan `-tilid`!* | **EKG:** QT↑↑.
-    - **TUS Kritik Bilgi (FDA Corvert):** **"Saf IKr blokeri" DEĞİLDİR!** FDA resmi monografı birincil olarak **yavaş içe doğru (ağırlıklı Na⁺) akım aktivasyonunu** vurgular; modern elektrofizyoloji literatürü ek olarak **IKr blokajını** da gösterir. Akut AF/flutter ve **hemodinamik stabil pre-eksitasyonlu AF (WPW)** kardiyoversiyonunda IV kullanılır; yüksek TdP riski nedeniyle uygulama sonrası ≥4 saat EKG monitörizasyonu şarttır.
-
-15. **Dofetilid** *(Sınıf III — TEK Saf IKr Blokeri, Oral | WHO INN: `-tilide`)*
-    - **Hızlı Hatırlama:** **DO-fe-TİLİD** → *DOktor gözetiminde **3 gün hastanede yatarak (Oral)** başlayan, böbrek kapısından geçen **TEK SAF IKr** `-tilid`!* | **EKG:** QT↑↑ (PR/QRS değişmez).
-    - **TUS Kritik Bilgi (FDA Tikosyn):** Negatif inotropi veya bradikardi yapmaz (KKY'de seçilebilir), başlıca böbrekten atılır (**CrCl < 20 mL/dk mutlak kontrendike**). **Kontrendike etkileşim mekanizmaları:**
-      - **Simetidin, Trimetoprim, Dolutegravir, Proklorperazin, Megestrol:** Renal organik katyon taşıma sistemi (**OCT2/MATE**) inhibisyonu → renal klirens↓.
-      - **Verapamil:** Dofetilid pik plazma konsantrasyonunu (**Cmax**) ~%42 artırır → TdP artışı.
-      - **Ketokonazol:** Güçlü **CYP3A4** + renal taşıyıcı inhibisyonu.
-      - **Hidroklorotiyazid (HCTZ):** Plazma düzeyi↑ + hipokalemi/hipomagnezemi.
+- **Katman 1 (Toplu İlaç Hikâyesi — 2 + 1 + 2 Düzeni):** *"3. Faz K⁺ Barajında **AMİRAL İYOT** ile **DRONE**'u, **SOTA**'ya yatmış **`-olol`**, **'İĞNE BU!'** diyen **`-tilid`** ve **DOKTOR FETHİ `-tilid`** nöbet tutar!"*
+  - **Grup Kimliği:** **Sınıf III** = **3. Faz** Potasyum Barajı (`APD↑↑`, `ERP↑↑`, `QT↑↑`) → `2 -aron + 1 -olol + 2 -tilid` = 5 ilaç!
+  - **Kelime → Gerçek İlaç Eşleştirmesi:**
+    - `AMİRAL İYOT (-aron)` → `Ami(ral)` + `iyot (-od-)` + `-aron` = **Amiodaron**
+    - `DRONE (-daron)` → `Drone` + `-daron` = **Dronedaron**
+    - `SOTA'ya yatmış -olol` → `Sota` + `-lol` = **Sotalol**
+    - `'İĞNE BU!' -tilid` → `İ(ğne)` + `bu` + `-tilid` = **İbutilid**
+    - `DOKTOR FETHİ -tilid` → `Do(ktor)` + `Fe(thi)` + `-tilid` = **Dofetilid**
+- **Katman 2 (Ortak Mekanizma):**
+  - *Hafıza Metaforu:* Girişe (`Na⁺`) dokunmadan (saf ajanlarda `QRS` değişmez) `K⁺` çıkış barajını (`IKr`) kapatır. Çıkış gecikince hücre uzun süre yeni uyarı alamaz (`APD↑↑`, `ERP↑↑` → re-entry kırılır), ama fazla gecikirse erken kıvılcımlar (`EAD` → TdP) doğar!
+  - *Bilimsel Fizyoloji (Hızlı Yanıtlı Hücre Şablonu; çoklu ajanlarda ek nodal etki):* Başlıca `IKr` `K⁺` çıkışı blokajı → Faz 3 repolarizasyon uzar → `APD↑↑`, `ERP↑↑` → `QT↑↑`. (İstisnalar aşağıda!)
+- **Katman 3 (İlaca Özgü Mekanizmalar & Önemli Yan Etkiler):**
+  11. **Amiodaron** (`-arone` + `iod` ~%37 iyot): **Çoklu mekanizma (I + II + III + IV)**, `t½ 25–100 gün`. QT’yi belirgin uzatsa da transmural repolarizasyon dispersiyonunu azalttığı için **TdP NADİRDİR!** En fatal yan etki: **pulmoner fibrozis** (PFT); ayrıca hipo/hipertiroidi (TFT), hepatit (KCFT), korneal mikrodeposit, mavi-gri cilt/fotosensitivite; Warfarin & Digoksin↑. KKY’de kullanılabilir AMA **akut pre-eksitasyonlu AF (WPW)** tablosunda **IV Amiodaron kontrendikedir** (Class III: Harm — 2019 ESC & 2023 ACC/AHA).
+  12. **Dronedaron** (`-arone`, iyotsuz): Çoklu (I–IV), `t½ ~24 sa`. İyotsuz olduğu için tiroid/akciğer toksisitesi Amiodaron’dan çok daha düşüktür **ancak sıfır değildir** (FDA/EMA pazarlama sonrası **nadir interstisyel akciğer hastalığı / pnömonit / pulmoner fibrozis** bildirimleri!). **NYHA IV / yakın dekompanse KKY (ANDROMEDA)** ve **kalıcı AF’de (PALLAS)** mutlak kontrendike; hepatotoksisite ve renal OCT2 inhibisyonuyla GFR düşmeden benign kreatinin↑ yapar; Digoksin↑.
+  13. **Sotalol** (`-olol` kök istisnası): **Sınıf II (non-selektif β-bloker) + Sınıf III (ters kullanım bağımlı `IKr` blokeri)** → bradikardi + düşük hızda artan QT sinerjisi = **yüksek TdP riski**! Akciğer/tiroid toksisitesi yok; astımda yasak. Renal atılım (FDA *Betapace AF* vs. *Betapace*): **AF/flutter’da CrCl < 40 mL/dk mutlak kontrendike**, hayatı tehdit eden VA’da CrCl 10–59’da doz aralığı (24–48 sa) uzatılabilir.
+  14. **İbutilid** (`-tilide`, yalnızca IV): **Saf `IKr` blokeri DEĞİLDİR!** FDA *Corvert* monografı birincil olarak **yavaş içe doğru (ağırlıklı `Na⁺`) akım aktivasyonunu** vurgular; modern literatür ek **`IKr` blokajını** gösterir. Akut AF/flutter ve stabil WPW’li AF IV kardiyoversiyonu; yüksek TdP nedeniyle infüzyon sonrası **≥4 saat sürekli EKG monitörü** şarttır.
+  15. **Dofetilid** (`-tilide`, oral): Sınıf III içindeki **TEK GERÇEK SAF `IKr` blokeridir** (`Na⁺/Ca²⁺/β` etkisi yok → negatif inotropi/bradikardi yapmaz, KKY’de seçilebilir). Yüksek TdP riski nedeniyle **3 gün hastanede yatarak** seri QT/CrCl takibiyle başlanır; **CrCl < 20 mL/dk** mutlak kontrendike. Kontrendike etkileşim mekanizmaları (FDA *Tikosyn*): **Simetidin/Trimetoprim/Dolutegravir/Proklorperazin/Megestrol** (renal OCT2 katyon sekresyonu↓), **Verapamil** (pik `Cmax` +%42), **Ketokonazol** (CYP3A4 + renal), **HCTZ** (düzey↑ + hipokalemi).
 
 ---
 
-### İSTASYON 4: SINIF IV — Non-Dihidropiridin Ca²⁺ Kanal Blokerleri (AV Geçidi)
+### GRUP 6 — Sınıf IV (Non-Dihidropiridin Ca²⁺ Kanal Blokerleri)
 
-#### Grup Mikro-Sahnesi: *"AV Geçidindeki 2 Kalsiyum Kilidi (`-dipin`ler Kapı Dışında!)"*
-> **Sahne:** Damar seçici `-dipin`ler refleks taşikardi yaptıkları için kapı dışında bırakılır. AV geçidinde iki bekçi kalır: Kalbi sert kilitleyip bağırsağı düğümleyen **Ağır Demir Kilit** (**Verapamil** — şiddetli kabızlık) ve bir kefede kalbi diğer kefede damarı tutan **Terazi DİLİ** (**Diltiazem** — acil IV AF hız kontrolü). Kapı levhası: **WPW'de ve Sistolik KKY'de (HFrEF) YASAK; β-blokerle kombine edilirse ağır AV blok!**
-
-16. **Verapamil** *(Sınıf IV — Fenilalkilamin | WHO INN: `-pamil`)*
-    - **Hızlı Hatırlama:** *Ağır Demir Kilit + Düğümlü Bağırsak* → En güçlü AV blok/negatif inotropi + **şiddetli kabızlık** | **EKG:** PR↑↑, hız↓.
-    - **TUS Kritik Bilgi:** Hiperprolaktinemi (galaktore), gingival hiperplazi, Belhassen (idiyopatik fasiküler) VT'de etkili; P-gp inhibisyonuyla **Digoksin↑**; **Dofetilid** ile mutlak kontrendike (Cmax +%42).
-
-17. **Diltiazem** *(Sınıf IV — Benzotiazepin)*
-    - **Hızlı Hatırlama:** **DİL-tiazem** → *Terazinin DİLİ* (Verapamil ile Nifedipin arasında orta denge) + acil IV AF hız kontrolü | **EKG:** PR↑, hız↓.
-    - **TUS Kritik Bilgi:** Negatif inotropi ve kabızlık Verapamil'den daha hafiftir, ancak **HFrEF ve WPW'de (pre-eksitasyonlu AF)** Verapamil gibi kontrendikedir! Periferik ödem ve CYP3A4 inhibisyonu yapabilir.
-
----
-
-### İSTASYON 5: SINIFLANDIRMA DIŞI — Acil Kontrol Odasının 4 Özel Butonu
-
-> **Konum Notu:** Bu 4 ajan klasik Vaughan Williams (I–IV) sınıflarında yer almaz. (*Atropin* bir antiaritmik değil bradiaritmi yönetim ajanı, *MgSO₄* ise elektrolit/membran stabilizatörüdür.)
-
-18. **Adenozin** *(Endojen Pürin Nükleozidi)*
-    - **Hızlı Hatırlama:** *`<10 sn` Kırmızı PSVT Reset Butonu* (A₁ → K⁺ çıkışı↑ / hiperpolarizasyon → anlık AV blok) — **Kahve/Teofilin** tuşu kilitler, **Dipiridamol** tuşu basılı tutar!
-    - **TUS Kritik Bilgi:** Düzenli dar kompleksli PSVT (AVNRT/ortodromik AVRT) akut tedavisinde ilk tercih; hızlı IV bolus + SF flush şarttır. Flushing, göğüs sıkışması, **bronkospazm**, kısa asistoli saniyeler sürer. **Pre-eksitasyonlu AF'de (WPW) kontrendikedir!**
-
-19. **Digoksin** *(Kardiyak Glikozid — Digitalis / Yüksükotu)*
-    - **Hızlı Hatırlama:** *Sarı-Yeşil Yüksükotu Pompası* → **Na⁺/K⁺-ATPaz kilitlenir** (normalde 3 Na⁺ dışarı, 2 K⁺ içeri → blokajda **Na⁺ dışarı çıkamaz** & **K⁺ hücre içine giremez** → NCX yavaşlar → Ca²⁺↑ pozitif inotropi) + **Vagus↑** (AV yavaşlar) + **Ksantopsi**!
-    - **TUS Kritik Bilgi:**
-      - **İki Potasyum Kuralı:** Kronikte **hipokalemi** toksisiteyi ağırlaştırır (K⁺ ile aynı bağlanma yeri için yarışır); **akut aşırı dozda** ise K⁺ hücre içine giremediği için **hiperkalemi** gelişir (kötü prognoz!).
-      - **EKG Tuzağı:** Çanaklaşmış ST depresyonu = **normal dijital etkisidir, toksisite değildir!**
-      - **Toksisite Aritmileri:** En sık PVC; en spesifik **AV bloklu atriyal taşikardi** ve **bidireksiyonel VT**.
-      - **Antidot:** **Digoksin-spesifik Fab antikorları**. **WPW'li AF'de kontrendikedir!**
-      - **Düzeyi Artıranlar (P-gp):** Kinidin, Amiodaron, Verapamil, Dronedaron.
-
-20. **Magnezyum Sülfat (MgSO₄)** *(Elektrolit / Membran Stabilizatörü)*
-    - **Hızlı Hatırlama:** *Burgu (Torsades) Yangın Söndürücüsü* → EAD'leri söndürür (serum Mg normal olsa bile TdP'de ilk tercih IV!); fazla sıkılırsa önce **DTR** söner → solunum depresyonu → arrest!
-    - **TUS Kritik Bilgi:** Özgül toksisite antidotu **IV Kalsiyum glukonat**! Digoksin toksisitesi aritmilerinde yardımcıdır.
-
-21. **Atropin** *(Parasempatolitik / Bradiaritmi Yönetim Ajanı — Atropa belladonna)*
-    - **Hızlı Hatırlama:** *Vagus Kablosunu Kesen Makas* (M₂ antagonisti) + *Belladonna* (geniş göz bebeği → midriyazis / dar açılı glokom yasak!).
-    - **TUS Kritik Bilgi:** **Semptomatik sinüs bradikardisi** ve **AV düğüm içi (Mobitz Tip I / Wenckebach) blokta ilk tercih**. İnfranodal bloklarda (**Mobitz Tip II / 3. derece His-Purkinje bloğu**) **etkisizdir** (pacemaker gerekir).
+- **Katman 1 (Toplu İlaç Hikâyesi):** *"Sınıf 4 Kalsiyum AV Kapısında **`-dipin`**ler dışarıda; **'VERMEM!'** diyen **`-pamil`** kilidi ve **DİLİ TİTİZ ZEMİN** terazisi bekler!"*
+  - **Grup Kimliği:** **Sınıf IV** = 4. İstasyon Kalsiyum AV Kapısı — Yalnızca 2 non-DHP bekçi (`-dipin`ler damar seçicidir, refleks taşikardi yapar → antiaritmik DEĞİL!).
+  - **Kelime → Gerçek İlaç Eşleştirmesi:**
+    - `'VERMEM!' diyen -pamil kilidi` → `Ver(mem)` + `-pamil` = **Verapamil**
+    - `DİLİ TİTİZ ZEMİN terazisi` → `Dil` + `ti(tiz)` + `zem(in)` = **Diltiazem**
+- **Katman 2 (Ortak Mekanizma):**
+  - *Hafıza Metaforu:* Nodal hücrelerde Faz 0 sodyumla değil kalsiyumla (`L-tipi Ca²⁺`) açılır; Sınıf IV bu kapıya doğrudan kilit vurunca AV geçişi yavaşlar (`PR↑`, `QRS/QT` değişmez).
+  - *Bilimsel Fizyoloji (Yavaş Yanıtlı Pacemaker / Nodal Hücre Şablonu):* SA ve AV düğüm L-tipi `Ca²⁺` kanallarının doğrudan blokajı → nodal Faz 0 yükselme hızı↓, AV iletim hızı↓, AV ERP↑ → `PR↑`, kalp hızı↓. Her iki üye de **pre-eksitasyonlu AF (WPW)** ve **sistolik KKY’de (HFrEF)** kontrendikedir; β-blokerlerle kombine edilirse ağır AV blok riski doğar!
+- **Katman 3 (İlaca Özgü Mekanizmalar & Önemli Yan Etkiler):**
+  16. **Verapamil** (`-pamil`, fenilalkilamin): En güçlü kardiyak AV/inotropi blokajı ve GİS düz kas blokajı → **şiddetli kabızlık**, hiperprolaktinemi (galaktore), gingival hiperplazi, Belhassen (fasiküler) VT; P-gp inhibisyonuyla **Digoksin↑**; **Dofetilid** (`Cmax` +%42) ile mutlak kontrendike.
+  17. **Diltiazem** (benzotiazepin): Kalp ve damar etkisi dengeli (Verapamil–Nifedipin ortası); akut IV AF/flutter hız kontrolünde yaygın; kabızlık ve negatif inotropi Verapamil’den hafif olsa da **WPW ve HFrEF’de yine kontrendikedir**! Periferik ödem, CYP3A4 inhibisyonu.
 
 ---
 
-## 6. Çoklu Doğru Cevaplı TUS Haritası (Yan Etki / Kontrendikasyon → Tüm İlaçlar)
+### GRUP 7 — Sınıflandırma Dışı / Özel Ritim Yönetim Ajanları (4 Acil Araç)
 
-- **Yüksek Torsades de Pointes (QT↑) Riski:** Sınıf IA (*Kinidin, Prokainamid, Disopiramid*) + Sınıf III (*Sotalol, İbutilid, Dofetilid*) — **İstisna:** *Amiodaron* QT uzatsa da TdP riski düşüktür.
-- **Akut Pre-eksitasyonlu AF (WPW) — Kontrendike (Class III: Harm, 2023 ACC/AHA & 2019 ESC):** *Verapamil, Diltiazem, Digoksin, Adenozin, Propranolol, Metoprolol, Esmolol* ve **IV Amiodaron**! *(Stabil hastada tercih: IV Prokainamid veya IV İbutilid; instabil hastada acil elektriksel kardiyoversiyon.)*
-- **Astım / KOAH'ta Belirgin Bronkospazm Riski:** *Propranolol, Sotalol* (non-selektif β), *Propafenon* (ek β-blokaj), *Adenozin* (A₁) — *(Not: Metoprolol/Esmolol yüksek dozlarda β₁ selektivitesini kaybedebilir.)*
-- **Digoksin Düzeyini Belirgin Artıranlar (P-gp):** *Kinidin, Amiodaron, Verapamil, Dronedaron*.
-- **Belirgin Antikolinerjik Etki:** *Atropin* (prototip), *Disopiramid* (en güçlü IA), *Kinidin* (orta) — *Prokainamid belirgin antimuskarinik yapmaz!*
-- **Hipoglisemi Belirtilerini (Taşikardi/Tremor) Maskeleyenler:** *Propranolol, Metoprolol, Esmolol* ve Sınıf III içindeki *Sotalol* (terleme korunur!).
+- **Katman 1 (Toplu İlaç Hikâyesi):** *"Sınıf Dışı Acil Masasında 4 özel araç: **ADENİN 'NO!' ZİNCİRİ**, **DİJİTAL OKLU** pompa, **MAGNEZYUM** burgu söndürücüsü ve kalbi **'AT!' diye PİMLEYEN Atropa**!"*
+  - **Kelime → Gerçek İlaç Eşleştirmesi:**
+    - `ADENİN 'NO!' ZİNCİRİ` → `Ade(nin)` + `no` + `zin(cir)` = **Adenozin**
+    - `DİJİTAL OKLU pompa` → `Dig(italis)` + `ok` + `sin` = **Digoksin**
+    - `MAGNEZYUM burgu söndürücüsü` → **Magnezyum Sülfat (`MgSO₄`)**
+    - `kalbi 'AT!' diye PİMLEYEN Atropa` → `At` + `ro(pa)` + `pin(pim)` = **Atropin**
+- **Katman 2 & 3 (Her İlacın Kendine Özgü Mekanizması & İmza Yan Etkileri):**
+  18. **Adenozin** (*Endojen pürin nükleozidi*): AV düğümde **`A₁` (`Gi`)** → `K⁺` çıkışı (`IK,ACh`)↑ (**hiperpolarizasyon**) + `cAMP/Ca²⁺`↓ → `<10 sn` geçici tam AV blok. Düzenli dar PSVT’de ilk tercih (hızlı IV bolus + SF flush). Flushing, göğüs sıkışması, **bronkospazm**, kısa asistoli saniyeler sürer. **Teofilin/Kafein** bloke eder; **Dipiridamol** artırır; **WPW’li AF’de kontrendike!**
+  19. **Digoksin** (*Digitalis / Yüksükotu*): **`Na⁺/K⁺-ATPaz`** pompasını (normalde 3 Na⁺ dışarı, 2 K⁺ içeri) bloke eder → Na⁺ dışarı çıkamaz & **K⁺ hücre içine giremez** → `NCX` yavaşlar → `Ca²⁺ᵢ↑` (pozitif inotropi) + santral **vagal tonus↑** (AV `PR↑`). **İki Potasyum Kuralı:** Kronikte **hipokalemi** toksisiteyi ağırlaştırır (K⁺ ile bağlanma yeri yarışması); **akut aşırı dozda** ise K⁺ hücre içine giremediği için **hiperkalemi** gelişir! Çanaklaşmış ST = **dijital etkisi (toksisite değil!)**. Ksantopsi (sarı-yeşil), bulantı, PVC, AV bloklu AT, bidireksiyonel VT; antidot **Digoksin-spesifik Fab**; WPW’li AF’de yasak; Kinidin/Amiodaron/Verapamil/Dronedaron düzeyini artırır.
+  20. **Magnezyum Sülfat (`MgSO₄`)**: `Na⁺/K⁺-ATPaz` kofaktörü & `L-tipi Ca²⁺` modülasyonuyla **erken ard-depolarizasyonları (EAD)** baskılar → **Torsades de Pointes ilk tercih IV tedavisi** (kan Mg normal olsa bile, QT’yi doğrudan kısaltmadan!). Toksisite sırası: **DTR kaybı (ilk bulgu!)** → solunum depresyonu → arrest; özgül antidot **IV Kalsiyum glukonat**.
+  21. **Atropin** (*Atropa belladonna* — bradiaritmi yönetim ajanı): Kompetitif **`M₂` muskarinik antagonisti** → SA/AV üzerindeki vagal freni keser. **Semptomatik sinüs bradikardisi** ve **Mobitz Tip I (AV nodal)** blokta ilk tercih; vagal innervasyonun minimal olduğu **Mobitz Tip II / 3. derece (infranodal His-Purkinje) blokta ETKİSİZDİR**! Antikolinerjik tablo + **dar açılı glokomda mutlak kontrendike**.
 
 ---
 
-## 7. Birincil Doğrulama Kaynakları
+## 6. Karşılaştırmalı Mekanizma Hafızası (Neden Farklılar?)
 
-1. **WHO INN Stem Book (2018):** *The Use of Stems in the Selection of International Nonproprietary Names (INN) for Pharmaceutical Substances* (`WHO/EMP/RHT/TSN/2018.1`), WHO IRIS (`https://apps.who.int/iris/`).
-2. **2023 ACC/AHA/ACCP/HRS AF Guideline:** Joglar JA et al. *Circulation.* 2024;149:e1–e156 (`https://doi.org/10.1161/CIR.0000000000001193`).
-3. **2019 ESC SVT Guideline:** Brugada J et al. *Eur Heart J.* 2020;41(5):655–720 (`https://doi.org/10.1093/eurheartj/ehz467`).
-4. **FDA Prescribing Information (Drugs@FDA / DailyMed):**
-   - *Corvert* (ibutilide fumarate injection — Clinical Pharmacology: slow inward Na⁺ current activation & ≥4h ECG monitoring)
-   - *Tikosyn* (dofetilide — pure IKr blockade, 3-day inpatient initiation, CrCl < 20, verapamil Cmax +42%, cimetidine/trimethoprim OCT2, ketoconazole CYP3A4, HCTZ)
-   - *Betapace AF & Betapace* (sotalol — AF CrCl < 40 contraindication vs. VA extended-interval dosing)
-   - *Multaq* (dronedarone — NYHA IV / recent decompensated HF, permanent AF, hepatotoxicity, OCT2 benign creatinine increase)
-   - *Toprol-XL* (metoprolol succinate — stable HFrEF vs. acute decompensated HF & dose-dependent β₁ selectivity loss)
-   - *Tambocor* (flecainide — CAST boxed warning, structural heart disease & Brugada syndrome contraindication)
-5. **Katzung BG, Vanderah TW.** *Basic & Clinical Pharmacology* (15th/16th Ed.), Chapter 14.
-6. **Brunton LL, Knollmann BC.** *Goodman & Gilman's: The Pharmacological Basis of Therapeutics* (14th Ed.).
-7. **NCBI StatPearls Bookshelf** (`https://www.ncbi.nlm.nih.gov/books/`): *Antiarrhythmic Medications*, *Digoxin*, *Amiodarone*, *Procainamide*, *Quinidine*, *Esmolol*, *Sotalol*, *Dofetilide*, *Adenosine*, *Magnesium Sulfate*, *Atropine*.
-8. **Landmark Trials:** CAST Investigators (*N Engl J Med.* 1989;321:406–412); ANDROMEDA (*N Engl J Med.* 2008;358:2678–2687); PALLAS (*N Engl J Med.* 2011;365:2268–2276).
+1. **IA vs. IB vs. IC:** Üçü de hızlı `Na⁺` blokeri, ama kanaldan ayrışma hızı sırası `IB (en hızlı) > IA (orta) > IC (en yavaş)` → QRS genişlemesi tersi (`IC↑↑↑ > IA↑ > IB sabit`). Ayrıca IA `K⁺` bloke edip `APD/QT` uzatır, IB iskemik ventrikülde `APD` kısaltır, IC `APD`’yi değiştirmez (skarlı/MI kalpte **CAST** yasak!).
+2. **Sınıf II vs. Sınıf IV:** İkisi de yavaş yanıtlı SA/AV düğümde `PR↑` yapar ve WPW’de yasaktır. Sınıf II β₁→↓cAMP üzerinden indirekt (SA Faz 4) etki eder ve **stabil HFrEF’de sağkalımı artırır**; Sınıf IV doğrudan `L-tipi Ca²⁺` (nodal Faz 0) bloke edip güçlü negatif inotropiyle **HFrEF’de kontrendikedir**.
+3. **Sınıf I vs. Sınıf III:** İkisi de hızlı yanıtlı hücrelerde çalışır; Sınıf I **girişi** (Faz 0 `Na⁺` → `QRS`), Sınıf III **çıkışı** (Faz 3 `K⁺` → `QT↑↑`) tutar; Sınıf IA her ikisinin köprüsüdür.
+4. **Amiodaron vs. Dronedaron vs. Sotalol:** Amiodaron = %37 iyot, 4 sınıf birden, organ toksisitesi yüksek ama **TdP nadir** (KKY’de güvenli, akut WPW’de IV yasak). Dronedaron = iyotsuz, tiroid/akciğer toksisitesi çok daha az (nadir ILD bildirilmiş) ama **NYHA IV/dekompanse KKY (ANDROMEDA) & kalıcı AF’de (PALLAS) yasak**. Sotalol = Sınıf II+III, organ toksisitesi yok ama bradikardi + ters kullanım bağımlı `IKr` ile **TdP yüksek** (AF’de CrCl < 40 yasak).
+5. **İbutilid vs. Dofetilid:** İkisi de `-tilide` Sınıf III ve yüksek TdP riskli; **Dofetilid** tek gerçek **saf `IKr`** blokeridir (oral, 3 gün hastanede başlangıç, CrCl < 20 ve 5 yasaklı etkileşim); **İbutilid** ise **saf `IKr` değildir** (FDA *Corvert*: yavaş içe `Na⁺` akımı aktivasyonu + `IKr`, yalnızca IV akut AF/flutter ve stabil WPW’li AF, ≥4 sa monitör).
+
+---
+
+## 7. Çoklu Doğru Cevaplı TUS Haritası & Birincil Doğrulama Kaynakları
+
+- **Yüksek TdP Riski:** Sınıf IA (*Kinidin, Prokainamid, Disopiramid*) + Sınıf III (*Sotalol, İbutilid, Dofetilid*) — *Amiodaron’da TdP nadirdir!*
+- **Akut Pre-eksitasyonlu AF (WPW) — Kontrendike (Class III: Harm, 2023 ACC/AHA & 2019 ESC):** *Verapamil, Diltiazem, Digoksin, Adenozin, Propranolol, Metoprolol, Esmolol* ve **IV Amiodaron**. *(Stabil hastada IV Prokainamid / IV İbutilid; instabilde elektriksel kardiyoversiyon.)*
+- **Ek β-Bloker Aktiviteli Sınıf II Dışı İlaçlar:** *Propafenon (IC+II), Sotalol (III+II), Amiodaron (I–IV), Dronedaron (I–IV)*.
+- **Digoksin Düzeyini Artıranlar (P-gp):** *Kinidin, Amiodaron, Verapamil, Dronedaron*.
+- **Belirgin Antikolinerjik:** *Atropin, Disopiramid, Kinidin* (*Prokainamid’de belirgin etki yok!*).
+
+### Birincil Kaynaklar
+1. **WHO INN Stem Book (2018):** `WHO/EMP/RHT/TSN/2018.1` (`https://apps.who.int/iris/`).
+2. **2023 ACC/AHA/ACCP/HRS AF Guideline:** *Circulation.* 2024;149:e1–e156 (`https://doi.org/10.1161/CIR.0000000000001193`).
+3. **2019 ESC SVT Guideline:** *Eur Heart J.* 2020;41(5):655–720 (`https://doi.org/10.1093/eurheartj/ehz467`).
+4. **FDA / EMA Resmi Monografları:** *Corvert* (ibutilide), *Tikosyn* (dofetilide), *Betapace AF / Betapace* (sotalol), *Multaq* (dronedarone), *Toprol-XL* (metoprolol succinate), *Tambocor* (flecainide).
+5. **Katzung BG, Vanderah TW.** *Basic & Clinical Pharmacology* (15th/16th Ed.), Chapter 14; **Goodman & Gilman** (14th Ed.); **NCBI StatPearls Bookshelf** (`https://www.ncbi.nlm.nih.gov/books/`).
+6. **Landmark Klinik Çalışmalar:** CAST (*N Engl J Med.* 1989;321:406–412); ANDROMEDA (*N Engl J Med.* 2008;358:2678–2687); PALLAS (*N Engl J Med.* 2011;365:2268–2276).
