@@ -7,6 +7,7 @@ export interface StemRule {
   meaning: string;
   examples: string[];
   trapNote: string;
+  sourceNote?: string;
 }
 
 export interface DrugGroup {
@@ -21,6 +22,11 @@ export interface DrugGroup {
   ekgEffect: string;
   coreRule: string;
   memoryAnchor: string;
+  groupMemoryScene: {
+    title: string;
+    story: string;
+    memberCues: string[];
+  };
   accent: 'indigo' | 'sky' | 'violet' | 'emerald' | 'amber' | 'rose' | 'slate';
   commonMechanisms: string[];
   commonSideEffects: string[];
@@ -108,7 +114,8 @@ export interface VisualScene {
     | 'action-potential'
     | 'class-i-room'
     | 'class-ii-iv-room'
-    | 'class-iii-special-room';
+    | 'class-iii-room'
+    | 'non-vw-room';
   title: string;
   subtitle: string;
   description: string;
@@ -119,6 +126,7 @@ export interface ReferenceItem {
   id: string;
   citation: string;
   note: string;
+  url?: string;
 }
 
 export interface TopicPack {
@@ -146,6 +154,10 @@ export interface DimensionProgress {
   wrongCount: number;
   nextReviewAt: number; // epoch ms
   lastReviewedAt: number | null;
+  lastLevelUpDay?: string | null; // YYYY-MM-DD local date when level last increased
+  uncuedSuccessDays?: string[]; // distinct local YYYY-MM-DD dates recalled with cueLevel === 'none'
+  uncuedMasteryVerified?: boolean; // true only when level >= 3 earned uncued across spaced days
+  legacyLevel?: number | null; // preserved V1.0 level before uncued verification
 }
 
 export interface DrugProgress {
@@ -155,11 +167,23 @@ export interface DrugProgress {
 }
 
 export type MemoryRating = 'helpful' | 'confusing' | null;
+export type MemoryChoice = 'primary' | 'alternative' | 'custom';
+
+export interface GroupRecallRecord {
+  attempts: number;
+  perfectCount: number;
+  lastScorePct: number;
+  lastAttemptAt: number;
+}
 
 export interface UserState {
+  schemaVersion?: number;
   progress: Record<string, DrugProgress>;
   notes: Record<string, string>;
   ratings: Record<string, MemoryRating>;
+  customMnemonics?: Record<string, string>;
+  memoryPreference?: Record<string, MemoryChoice>;
+  groupRecall?: Record<string, GroupRecallRecord>;
   mistakes: {
     drugId: string;
     dimension: MasteryDimension;
