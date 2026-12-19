@@ -1,11 +1,18 @@
 import React from 'react';
-import { Scale, Tag, AlertCircle } from 'lucide-react';
-import { ComparisonPair, Drug, DrugGroup, StemRule } from '../types/pharmacology';
+import { Scale, Tag, AlertCircle, Sparkles, GitCompare } from 'lucide-react';
+import {
+  ComparisonPair,
+  Drug,
+  DrugGroup,
+  GroupComparisonItem,
+  StemRule,
+} from '../types/pharmacology';
 
 interface CompareViewProps {
   groups: DrugGroup[];
   drugs: Drug[];
   comparisons: ComparisonPair[];
+  groupComparisons: GroupComparisonItem[];
   stems: StemRule[];
   onOpenDrug: (drugId: string) => void;
 }
@@ -14,6 +21,7 @@ export const CompareView: React.FC<CompareViewProps> = ({
   groups,
   drugs,
   comparisons,
+  groupComparisons,
   stems,
   onOpenDrug,
 }) => {
@@ -21,6 +29,84 @@ export const CompareView: React.FC<CompareViewProps> = ({
 
   return (
     <div className="space-y-6">
+      {/* Section 0 (V1.2): Comparative Mechanism Memory — WHY Groups & Drugs Differ */}
+      <section className="space-y-3">
+        <div className="flex items-center gap-2">
+          <GitCompare className="w-5 h-5 text-indigo-600" />
+          <div>
+            <h2 className="text-lg font-bold text-slate-900">
+              Karşılaştırmalı Mekanizma Hafızası — Neden Farklılar?
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-600">
+              Yalnızca tabloları ezberleme; karıştırılan grupların ve ilaçların fizyolojik olarak NEDEN farklı davrandığını tek bakışta kavra.
+            </p>
+          </div>
+        </div>
+
+        <div className="space-y-4">
+          {groupComparisons.map((gc) => (
+            <div
+              key={gc.id}
+              className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm"
+            >
+              <div className="p-4 border-b border-slate-200 bg-slate-50 space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-sm sm:text-base font-extrabold text-slate-900">
+                    {gc.title}
+                  </h3>
+                  <div className="flex flex-wrap gap-1">
+                    {gc.groupOrDrugTags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 border border-indigo-200"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+                <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                  <strong className="text-slate-900">Neden Farklılar?</strong> {gc.whyTheyDiffer}
+                </p>
+                <div className="rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-950 flex items-start gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" />
+                  <span>
+                    <strong>Hızlı Hafıza Özeti:</strong> {gc.memoryContrast}
+                  </span>
+                </div>
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr className="bg-white border-b border-slate-200 text-slate-500">
+                      <th className="py-2.5 px-4 font-bold">Grup / İlaç</th>
+                      <th className="py-2.5 px-4 font-bold">Ayırt Edici Mekanizma</th>
+                      <th className="py-2.5 px-4 font-bold">AP &amp; Yüzey EKG</th>
+                      <th className="py-2.5 px-4 font-bold">Klinik / TUS Ayrımı</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {gc.rows.map((row, idx) => (
+                      <tr key={idx} className="align-top hover:bg-slate-50/70">
+                        <td className="py-2.5 px-4 font-bold text-slate-900 whitespace-nowrap">
+                          {row.label}
+                        </td>
+                        <td className="py-2.5 px-4 text-slate-700">{row.mechanism}</td>
+                        <td className="py-2.5 px-4 font-semibold text-indigo-800">
+                          {row.apAndEcg}
+                        </td>
+                        <td className="py-2.5 px-4 text-slate-700">{row.clinicalTakeaway}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
       {/* Section 1: Vaughan Williams Group Table */}
       <section className="bg-white border border-slate-200 rounded-xl overflow-hidden">
         <div className="p-4 border-b border-slate-200">

@@ -9,7 +9,7 @@ import {
 } from '../types/pharmacology';
 
 export const STORAGE_KEY = 'farmakohafiza_tus_v1_state';
-export const CURRENT_SCHEMA_VERSION = 2;
+export const CURRENT_SCHEMA_VERSION = 3;
 
 // Spaced repetition intervals in milliseconds for mastery levels 0..5
 export const INTERVALS_MS = [
@@ -59,7 +59,9 @@ export function createDefaultUserState(): UserState {
     ratings: {},
     customMnemonics: {},
     memoryPreference: {},
+    groupMemoryPreference: {},
     groupRecall: {},
+    mechanismRecall: {},
     mistakes: [],
   };
 }
@@ -146,18 +148,19 @@ export function migrateUserState(
     return createDefaultUserState();
   }
   const parsed = raw as Partial<UserState>;
-  const isLegacySchema =
-    typeof parsed.schemaVersion !== 'number' ||
-    parsed.schemaVersion < CURRENT_SCHEMA_VERSION;
+  // IMPORTANT: Only V1.0 records (missing schemaVersion or < 2) need legacy uncued-mastery migration!
+  // V1.1 / V1.1.1 (schemaVersion === 2) verified progress MUST be preserved 100% intact into V1.2 (schemaVersion === 3).
+  const isLegacyV1Schema =
+    typeof parsed.schemaVersion !== 'number' || parsed.schemaVersion < 2;
 
   const migratedProgress: Record<string, DrugProgress> = {};
   if (parsed.progress && typeof parsed.progress === 'object') {
     for (const [drugId, drugProg] of Object.entries(parsed.progress)) {
       if (!drugProg || typeof drugProg !== 'object') continue;
       migratedProgress[drugId] = {
-        group: migrateDimension(drugProg.group, isLegacySchema, now),
-        mechanism: migrateDimension(drugProg.mechanism, isLegacySchema, now),
-        sideEffect: migrateDimension(drugProg.sideEffect, isLegacySchema, now),
+        group: migrateDimension(drugProg.group, isLegacyV1Schema, now),
+        mechanism: migrateDimension(drugProg.mechanism, isLegacyV1Schema, now),
+        sideEffect: migrateDimension(drugProg.sideEffect, isLegacyV1Schema, now),
       };
     }
   }
@@ -178,9 +181,17 @@ export function migrateUserState(
       parsed.memoryPreference && typeof parsed.memoryPreference === 'object'
         ? { ...parsed.memoryPreference }
         : {},
+    groupMemoryPreference:
+      parsed.groupMemoryPreference && typeof parsed.groupMemoryPreference === 'object'
+        ? { ...parsed.groupMemoryPreference }
+        : {},
     groupRecall:
       parsed.groupRecall && typeof parsed.groupRecall === 'object'
         ? { ...parsed.groupRecall }
+        : {},
+    mechanismRecall:
+      parsed.mechanismRecall && typeof parsed.mechanismRecall === 'object'
+        ? { ...parsed.mechanismRecall }
         : {},
     mistakes: Array.isArray(parsed.mistakes) ? parsed.mistakes : [],
   };
@@ -438,6 +449,40 @@ export function updateMemoryPreference(
     memoryPreference: {
       ...(state.memoryPreference ?? {}),
       [drugId]: choice,
+    },
+  };
+}
+
+export function updateGroupMemoryPreference(
+  state: UserState,
+  groupId: GroupId,
+  choice: 'primary' | 'alternative'
+): UserState {
+  return {
+    ...state,
+    groupMemoryPreference: {
+      ...(state.groupMemoryPreference ?? {}),
+      [groupId]: choice,
+    },
+  };
+}
+
+export function recordMechanismRecallResult(
+  state: UserState,
+  challengeId: string,
+  isCorrect: boolean,
+  now: number = Date.now()
+): UserState {
+  const prev = state.mechanismRecall?.[challengeId];
+  return {
+    ...state,
+    mechanismRecall: {
+      ...(state.mechanismRecall ?? {}),
+      [challengeId]: {
+        attempts: (prev?.attempts ?? 0) + 1,
+        correctCount: (prev?.correctCount ?? 0) + (isCorrect ? 1 : 0),
+        lastAttemptAt: now,
+      },
     },
   };
 }

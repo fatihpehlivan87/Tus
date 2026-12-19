@@ -3,17 +3,24 @@
 **Son Güncelleme:** 2026-12-19  
 **Aktif Dal:** `main`  
 **Canlı Adres:** https://pehlivancaai.space/tus/  
-**Durum:** V1.2 Devam Ediyor — Aşama 1 (Bütünsel Eğitim İçeriği, 7 Grup Hikâyesi, Mekanizma Hafızası & Rehber) Tamamlandı
+**Durum:** V1.2 Tamamlandı — Bütünsel İlaç & Mekanizma Hafızası, Çift Fizyoloji Şablonu ve 3 Grup İllüstrasyonu Yayına Hazır
 
-## V1.2 — Bütünsel İlaç ve Mekanizma Hafızası (İlerleme)
+## V1.2 — Bütünsel İlaç ve Mekanizma Hafızası (Tamamlandı)
 - [x] **Aşama 1 — Eğitim İçeriği (`antiarrhythmics.json`, `pharmacology.ts`, `docs/ANTIARITMIK_OGRENME_REHBERI.md`):**
   - 7 grubun tamamı (IA, IB, IC, II, III, IV, Sınıflandırma Dışı) için kısa (10–20 kelime), grup kimliği belirgin ve kelimeden gerçek ilaç isimlerini fonetik olarak geri çağıran toplu hafıza hikâyeleri, alternatif yöntemler ve kelime→ilaç eşleştirme haritaları oluşturuldu.
   - Ortak mekanizmalar için yaratıcı hafıza metaforları ile bilimsel fizyoloji açıklamaları (Hızlı Yanıtlı Ventrikül/Purkinje vs. Yavaş Yanıtlı SA/AV Nodal şablonları + AP ≠ Yüzey EKG uyarısı) ayrıştırıldı.
   - 21 ilacın tamamına ait ilaca özgü mekanizma farklılıkları (Amiodaron, Sotalol, Propafenon, Prokainamid/NAPA, İbutilid vs. Dofetilid, Adenozin, Digoksin, MgSO₄, Atropin vb.), 5 karşılaştırmalı mekanizma haritası ve 14 mekanizma hatırlama sorusu eklendi.
-  - Dürüst kapsam notu (7 grup, 21 çekirdek TUS ajanı) eklendi; V1.1.1 tıbbi doğrulamaları (20/20 test) korundu.
-- [ ] **Aşama 2 — Görsel Hafıza:** 3 yüksek etkili metinsiz grup illüstrasyonu + 2 ayrı fizyolojik aksiyon potansiyeli şablonu (Hızlı vs. Yavaş) ve ayrı yüzey EKG SVG sahnesi.
-- [ ] **Aşama 3 — Uygulama Entegrasyonu:** Grup seçildiğinde bütünsel 3 katmanlı grup kartı, görsel hatırlama modu, karşılaştırmalı mekanizma görünümü ve genişletilmiş hatırlama / migration desteği.
-- [ ] **Aşama 4 — Doğrulama & Güvenli Canlıya Alma:** Regresyon testleri, production build, `main` push ve yedekli `/var/www/tus` yayını.
+  - Dürüst kapsam notu (7 grup, 21 çekirdek TUS ajanı) eklendi; V1.1.1 tıbbi doğrulamaları korundu.
+- [x] **Aşama 2 — Görsel Hafıza (`public/illustrations/*.webp`, `PhysiologyDiagram.tsx`, `GroupVisualSvg.tsx`, `VisualScenesView.tsx`):**
+  - En zor 3 grup (Sınıf IA, Sınıf III, Sınıflandırma Dışı) için tutarlı stilde, metinsiz, optimize edilmiş WebP illüstrasyonlar üretildi (toplam ~142 KB; Türkçe sembol açıklamaları arayüz katmanında ve Hatırlama Modunda gizlenebilir).
+  - IB, IC, II ve IV grupları için metinsiz Hatırlama Modu destekli tek başına kullanılabilir bütünsel SVG grup kartları oluşturuldu.
+  - Aksiyon potansiyeli şeması iki ayrı bilimsel şablona (Hızlı Yanıtlı Ventrikül/Purkinje vs. Yavaş Yanıtlı SA/AV Nodal) ve ayrı Yüzey EKG bandına ayrıldı (temsili/ölçeksiz uyarısıyla).
+- [x] **Aşama 3 — Uygulama Entegrasyonu (`HolisticGroupCard.tsx`, `App.tsx`, `CompareView.tsx`, `RecallStudioView.tsx`, `storage.ts`, `search.ts`):**
+  - Öğren sekmesine 7 Bütünsel Grup Özeti ve grup seçildiğinde açılan 3 katmanlı Bütünsel Grup Kartı (Katman 1: Toplu Hikâye + Görsel + Kelime Eşleştirme; Katman 2: Metafor ≠ Fizyoloji + AP Şablonu; Katman 3: İlaca Özgü Farklar & Karıştırma Koruması) entegre edildi.
+  - Karşılaştır sekmesine 5 "Neden Farklılar?" karşılaştırmalı mekanizma haritası eklendi.
+  - Aktif Hatırlama stüdyosuna **Hikâye/Görsel → Tüm İlaç İsimleri** yönü ve **Mekanizma & Farklar (14 soru, çoklu deterministik + aşamalı ipucu)** modu eklendi.
+  - `storage.ts` V1.0 → V1.2 ve V1.1.1 (`schemaVersion: 2`) → V1.2 (`schemaVersion: 3`) geriye dönük uyumlu migration ile korundu; mevcut kanıtlanmış ustalıklar sıfırlanmaz.
+- [x] **Aşama 4 — Doğrulama & Güvenli Canlıya Alma:** 24/24 Vitest regresyon testi, `tsc && vite build` (`/tus/`), GitHub `main` push ve yedekli `/var/www/tus` yayını.
 
 ## V1.1.1 Son Kalite Kontrolü
 - [x] **Tıbbi Doğruluk (Dronedaron & 21 İlaç Son Taraması):** FDA & EMA Multaq monografları doğrulandı; Dronedaron'un iyotsuz yapısıyla tiroid/akciğer toksisitesinin Amiodaron'a kıyasla belirgin düşük olduğu korunurken, pazarlama sonrası nadir **interstisyel akciğer hastalığı / pnömonit / pulmoner fibrozis** bildirimleri JSON, rehber, karşılaştırma ve görsel sahneye eklendi. Lidokain ve Esmolol alternatif açıklamalarındaki iki küçük kesinlik ifadesi de yumuşatıldı.

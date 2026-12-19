@@ -135,10 +135,18 @@ export function searchDrugs(
       { label: 'Hece / Kök', text: `${drug.syllables.join(' ')} ${drug.realStem?.stem ?? ''} ${drug.realStem?.meaning ?? ''}`, weight: 8 },
       {
         label: 'Grup',
-        text: `${group.id} ${group.shortName} ${group.name} ${group.stationName} ${group.targetChannel} ${group.coreRule} ${drug.classificationBadge} ${group.groupMemoryScene.title}`,
+        text: `${group.id} ${group.shortName} ${group.name} ${group.stationName} ${group.targetChannel} ${group.coreRule} ${drug.classificationBadge} ${group.groupMemoryScene.title} ${group.holisticMemory.shortStory} ${group.holisticMemory.groupAnchor}`,
         weight: 7,
       },
-      { label: 'Hafıza Bağlantısı', text: `${drug.phoneticHook.cue} ${drug.phoneticHook.explanation} ${drug.alternativeMemory ?? ''}`, weight: 6 },
+      {
+        label: 'Hafıza Bağlantısı',
+        text: `${drug.phoneticHook.cue} ${drug.phoneticHook.explanation} ${drug.alternativeMemory ?? ''} ${
+          group.holisticMemory.wordMappings.find((w) => w.drugId === drug.id)?.storyPhrase ?? ''
+        } ${
+          group.holisticMemory.wordMappings.find((w) => w.drugId === drug.id)?.phoneticBridge ?? ''
+        }`,
+        weight: 6,
+      },
       { label: 'Yan Etki', text: drug.keySideEffects[0] ?? '', weight: 6 },
       { label: 'Yan Etki', text: drug.keySideEffects.join(' '), weight: 6 },
       { label: 'Mekanizma', text: `${drug.mechanisms.join(' ')} ${drug.derivableFromMechanism.join(' ')} ${drug.ekgSummary}`, weight: 5 },

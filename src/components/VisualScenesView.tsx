@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Eye, EyeOff, HelpCircle, Sparkles, ArrowRight } from 'lucide-react';
 import { SceneHotspot, VisualScene } from '../types/pharmacology';
+import { PhysiologyDiagram } from './PhysiologyDiagram';
 
 interface VisualScenesViewProps {
   scenes: VisualScene[];
@@ -358,95 +359,10 @@ const SceneBackdrop: React.FC<{
   }
 
   /* =========================================================================
-   * SCENE 2: AKSİYON POTANSİYELİ & HİZALI EKG ŞERİDİ
+   * SCENE 2: İKİ AYRI AKSİYON POTANSİYELİ ŞABLONU & AYRI YÜZEY EKG ŞERİDİ
    * ========================================================================= */
   if (sceneKey === 'action-potential') {
-    return (
-      <svg viewBox="0 0 800 500" className="w-full h-full" aria-hidden="true">
-        <rect width="800" height="500" fill="#020617" />
-        {[100, 200, 300, 400].map((y) => (
-          <line key={y} x1="60" y1={y} x2="760" y2={y} stroke="#1e293b" strokeWidth="1" />
-        ))}
-        <line x1="70" y1="50" x2="70" y2="435" stroke="#475569" strokeWidth="2" />
-        <line x1="70" y1="435" x2="760" y2="435" stroke="#475569" strokeWidth="2" />
-
-        {/* Ventricular Action Potential Curve */}
-        <path
-          d="M 80 388 L 145 388 L 170 95 L 220 135 C 290 120, 390 125, 455 150 C 510 190, 545 310, 590 388 L 745 388"
-          fill="none"
-          stroke="#38bdf8"
-          strokeWidth="6"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        {/* Class IB Shortened Dashed Curve */}
-        <path
-          d="M 425 142 C 470 190, 505 305, 535 388"
-          fill="none"
-          stroke="#38bdf8"
-          strokeWidth="3"
-          strokeDasharray="5 5"
-          opacity="0.7"
-        />
-        {/* Class III / IA Prolonged Dashed Curve */}
-        <path
-          d="M 455 150 C 555 190, 610 310, 670 388"
-          fill="none"
-          stroke="#f59e0b"
-          strokeWidth="3.5"
-          strokeDasharray="8 6"
-        />
-        {/* Class IC Slowed Phase 0 Dashed Curve */}
-        <path
-          d="M 145 388 L 214 115"
-          fill="none"
-          stroke="#a78bfa"
-          strokeWidth="3.5"
-          strokeDasharray="6 5"
-        />
-        {/* Class II SA Pacemaker Phase 4 flattened slope */}
-        <path
-          d="M 615 415 L 740 355"
-          fill="none"
-          stroke="#10b981"
-          strokeWidth="3"
-          strokeDasharray="5 4"
-        />
-        {/* Aligned ECG Strip */}
-        <path
-          d="M 85 468 L 122 468 Q 134 452 146 468 L 160 468 L 166 475 L 176 444 L 185 478 L 194 468 L 450 468 Q 520 444 590 468 L 745 468"
-          fill="none"
-          stroke="#22c55e"
-          strokeWidth="2.5"
-          opacity="0.9"
-        />
-        {/* Color-coded brackets under ECG (visual even without text!) */}
-        <line x1="160" y1="484" x2="196" y2="484" stroke="#a78bfa" strokeWidth="3" />
-        <line x1="450" y1="484" x2="660" y2="484" stroke="#f59e0b" strokeWidth="3" />
-
-        {!recallMode && (
-          <>
-            <text x="55" y="105" textAnchor="end" fill="#94a3b8" fontSize="12">+20mV</text>
-            <text x="55" y="393" textAnchor="end" fill="#94a3b8" fontSize="12">-90mV</text>
-            <text x="55" y="472" textAnchor="end" fill="#4ade80" fontSize="11" fontWeight="700">EKG</text>
-            <text x="165" y="72" textAnchor="middle" fill="#c4b5fd" fontSize="13" fontWeight="700">
-              Faz 0 (QRS)
-            </text>
-            <text x="360" y="92" textAnchor="middle" fill="#fda4af" fontSize="13" fontWeight="700">
-              Faz 2 Plato (Ca²⁺)
-            </text>
-            <text x="615" y="200" textAnchor="middle" fill="#fcd34d" fontSize="13" fontWeight="700">
-              Faz 3 (QT↑: IA & III / ↓: IB)
-            </text>
-            <text x="680" y="346" textAnchor="middle" fill="#6ee7b7" fontSize="12" fontWeight="700">
-              Faz 4 (SA/AV: Sınıf II)
-            </text>
-            <text x="178" y="497" textAnchor="middle" fill="#c4b5fd" fontSize="11">QRS (IC↑↑)</text>
-            <text x="555" y="497" textAnchor="middle" fill="#fcd34d" fontSize="11">T / QT (IA & III↑)</text>
-          </>
-        )}
-      </svg>
-    );
+    return <PhysiologyDiagram mode="DUAL_COMPARE" recallMode={recallMode} />;
   }
 
   /* =========================================================================

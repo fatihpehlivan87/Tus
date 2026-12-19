@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Brain,
   CheckCircle2,
@@ -12,15 +12,19 @@ import {
   ListChecks,
   Keyboard,
   ShieldCheck,
+  GitBranch,
+  Image as ImageIcon,
 } from 'lucide-react';
 import {
   Drug,
   DrugGroup,
   GroupId,
   MasteryDimension,
+  MechanismRecallChallenge,
   SideEffectChallenge,
   UserState,
 } from '../types/pharmacology';
+import { GroupVisualSvg } from './GroupVisualSvg';
 import {
   getDrugProgress,
   isDimensionLegacyPending,
@@ -37,7 +41,10 @@ interface RecallStudioViewProps {
   drugs: Drug[];
   groups: DrugGroup[];
   sideEffectChallenges: SideEffectChallenge[];
+  mechanismChallenges: MechanismRecallChallenge[];
   userState: UserState;
+  initialMode?: StudioMode;
+  initialGroupId?: GroupId;
   onRecordReview: (
     drugId: string,
     dimension: MasteryDimension,
@@ -49,12 +56,19 @@ interface RecallStudioViewProps {
     scorePct: number,
     isPerfect: boolean
   ) => void;
+  onRecordMechanismRecall: (challengeId: string, isCorrect: boolean) => void;
   onOpenDrug: (drugId: string) => void;
 }
 
-type StudioMode = 'progressive' | 'group-free-recall' | 'side-effect-quiz';
+export type StudioMode =
+  | 'progressive'
+  | 'group-free-recall'
+  | 'mechanism-recall'
+  | 'side-effect-quiz';
 type CueLevel = 'full' | 'minimal' | 'none';
 type SideEffectInputMode = 'select' | 'type';
+type GroupCueMode = 'none' | 'story' | 'visual';
+type MechanismCategoryFilter = 'all' | MechanismRecallChallenge['category'];
 
 const DIMENSION_LABELS: Record<MasteryDimension, string> = {
   group: 'Grup & Sınıflandırma',
@@ -74,12 +88,18 @@ export const RecallStudioView: React.FC<RecallStudioViewProps> = ({
   drugs,
   groups,
   sideEffectChallenges,
+  mechanismChallenges,
   userState,
+  initialMode,
+  initialGroupId,
   onRecordReview,
   onRecordGroupRecall,
+  onRecordMechanismRecall,
   onOpenDrug,
 }) => {
-  const [studioMode, setStudioMode] = useState<StudioMode>('progressive');
+  const [studioMode, setStudioMode] = useState<StudioMode>(
+    initialMode ?? 'progressive'
+  );
   const [queueMode, setQueueMode] = useState<QueueMode>('all');
   const [dimension, setDimension] = useState<MasteryDimension>('group');
   const [cueLevel, setCueLevel] = useState<CueLevel>('none');
@@ -94,11 +114,21 @@ export const RecallStudioView: React.FC<RecallStudioViewProps> = ({
   const [userAttempt, setUserAttempt] = useState('');
   const [showAnswer, setShowAnswer] = useState(false);
 
-  // Group -> All Members Free Recall state
-  const [activeGroupId, setActiveGroupId] = useState<GroupId>(groups[0]?.id ?? 'IA');
+  // Group -> All Members Free Recall state (supports uncued, story cue, or text-free visual cue!)
+  const [activeGroupId, setActiveGroupId] = useState<GroupId>(
+    initialGroupId ?? groups[0]?.id ?? 'IA'
+  );
+  const [groupCueMode, setGroupCueMode] = useState<GroupCueMode>('none');
   const [groupInput, setGroupInput] = useState('');
   const [groupEval, setGroupEval] = useState<FreeRecallEvaluation | null>(null);
-  const [showGroupSceneHint, setShowGroupSceneHint] = useState(false);
+
+  // Mode 4: Mechanism & Comparative Recall state
+  const [mechCategory, setMechCategory] = useState<MechanismCategoryFilter>('all');
+  const [mechIndex, setMechIndex] = useState(0);
+  const [mechCue, setMechCue] = useState<CueLevel>('none');
+  const [mechAttempt, setMechAttempt] = useState('');
+  const [mechChecked, setMechChecked] = useState(false);
+  const [mechSelfGraded, setMechSelfGraded] = useState<boolean | null>(null);
 
   // Side-effect multi-answer / free-recall quiz state
   const [seIndex, setSeIndex] = useState(0);
@@ -106,6 +136,18 @@ export const RecallStudioView: React.FC<RecallStudioViewProps> = ({
   const [selectedSeDrugs, setSelectedSeDrugs] = useState<string[]>([]);
   const [typedSeAnswer, setTypedSeAnswer] = useState('');
   const [seChecked, setSeChecked] = useState(false);
+
+  useEffect(() => {
+    if (initialMode) setStudioMode(initialMode);
+  }, [initialMode]);
+
+  useEffect(() => {
+    if (initialGroupId) {
+      setActiveGroupId(initialGroupId);
+      setGroupInput('');
+      setGroupEval(null);
+    }
+  }, [initialGroupId]);
 
   const groupMap = useMemo(() => new Map(groups.map((g) => [g.id, g])), [groups]);
   const drugMap = useMemo(() => new Map(drugs.map((d) => [d.id, d])), [drugs]);
@@ -187,7 +229,6 @@ export const RecallStudioView: React.FC<RecallStudioViewProps> = ({
     setActiveGroupId(gid);
     setGroupInput('');
     setGroupEval(null);
-    setShowGroupSceneHint(false);
   };
 
   const handleCheckGroupRecall = () => {
@@ -200,6 +241,64 @@ export const RecallStudioView: React.FC<RecallStudioViewProps> = ({
     const idx = groups.findIndex((g) => g.id === activeGroupId);
     const next = groups[(idx + 1) % groups.length];
     if (next) handleSelectGroupRecall(next.id);
+  };
+
+  // Mode 4: Mechanism & Comparative Recall helpers
+  const filteredMechanismChallenges = useMemo(
+    () =>
+      mechCategory === 'all'
+        ? mechanismChallenges
+        : mechanismChallenges.filter((c) => c.category === mechCategory),
+    [mechanismChallenges, mechCategory]
+  );
+
+  const activeMechChallenge =
+    filteredMechanismChallenges.length > 0
+      ? filteredMechanismChallenges[mechIndex % filteredMechanismChallenges.length]
+      : null;
+
+  const isMechDeterministicDrugQuestion = Boolean(
+    activeMechChallenge?.acceptedDrugIds &&
+      activeMechChallenge.acceptedDrugIds.length > 0 &&
+      activeMechChallenge.category === 'mechanism-to-drug'
+  );
+
+  const mechDrugEval = useMemo(() => {
+    if (!mechChecked || !activeMechChallenge || !isMechDeterministicDrugQuestion) {
+      return null;
+    }
+    return evaluateFreeRecallAnswer(
+      mechAttempt,
+      activeMechChallenge.acceptedDrugIds ?? [],
+      drugs
+    );
+  }, [mechChecked, activeMechChallenge, isMechDeterministicDrugQuestion, mechAttempt, drugs]);
+
+  const handleCheckMechanism = () => {
+    if (!activeMechChallenge) return;
+    setMechChecked(true);
+    if (isMechDeterministicDrugQuestion) {
+      const res = evaluateFreeRecallAnswer(
+        mechAttempt,
+        activeMechChallenge.acceptedDrugIds ?? [],
+        drugs
+      );
+      onRecordMechanismRecall(activeMechChallenge.id, res.isPerfect);
+      setMechSelfGraded(res.isPerfect);
+    }
+  };
+
+  const handleSelfGradeMechanism = (isCorrect: boolean) => {
+    if (!activeMechChallenge) return;
+    onRecordMechanismRecall(activeMechChallenge.id, isCorrect);
+    setMechSelfGraded(isCorrect);
+  };
+
+  const handleNextMechanism = () => {
+    setMechIndex((prev) => prev + 1);
+    setMechAttempt('');
+    setMechChecked(false);
+    setMechSelfGraded(null);
   };
 
   // Side-effect challenge helpers (supports BOTH click-select AND pure free-recall typing!)
@@ -246,8 +345,8 @@ export const RecallStudioView: React.FC<RecallStudioViewProps> = ({
 
   return (
     <div className="space-y-4">
-      {/* Mode switcher (3 focused recall modes) */}
-      <div className="bg-white border border-slate-200 rounded-xl p-2 grid grid-cols-1 sm:grid-cols-3 gap-2">
+      {/* Mode switcher (4 focused recall modes) */}
+      <div className="bg-white border border-slate-200 rounded-xl p-2 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
         <button
           type="button"
           onClick={() => setStudioMode('progressive')}
@@ -258,7 +357,7 @@ export const RecallStudioView: React.FC<RecallStudioViewProps> = ({
           }`}
         >
           <Brain className="w-4 h-4 shrink-0" />
-          Aşamalı SRS & Karma Tekrar
+          Aşamalı SRS &amp; Karma
         </button>
         <button
           type="button"
@@ -270,7 +369,19 @@ export const RecallStudioView: React.FC<RecallStudioViewProps> = ({
           }`}
         >
           <ListChecks className="w-4 h-4 shrink-0" />
-          Grup → Tüm Üyeler (Yaz)
+          Grup / Hikâye → İlaçlar
+        </button>
+        <button
+          type="button"
+          onClick={() => setStudioMode('mechanism-recall')}
+          className={`py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-colors ${
+            studioMode === 'mechanism-recall'
+              ? 'bg-indigo-600 text-white'
+              : 'text-slate-700 hover:bg-slate-100'
+          }`}
+        >
+          <GitBranch className="w-4 h-4 shrink-0" />
+          Mekanizma &amp; Farklar
         </button>
         <button
           type="button"
@@ -686,21 +797,59 @@ export const RecallStudioView: React.FC<RecallStudioViewProps> = ({
               </p>
             </div>
 
+            {/* Progressive Cue Mode for Group -> All Members (Uncued vs Story vs Visual Symbols!) */}
             {!groupEval && (
-              <div>
-                <button
-                  type="button"
-                  onClick={() => setShowGroupSceneHint((prev) => !prev)}
-                  className="text-xs font-semibold text-amber-700 hover:underline inline-flex items-center gap-1"
-                >
-                  <Sparkles className="w-3.5 h-3.5" />
-                  {showGroupSceneHint
-                    ? 'Sahne ipucunu gizle'
-                    : 'Takıldın mı? Grup mikro-sahne başlığını gör'}
-                </button>
-                {showGroupSceneHint && (
-                  <div className="mt-2 bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs text-amber-950">
-                    <strong>Sahne İpucu:</strong> {selectedGroupObj.groupMemoryScene.title}
+              <div className="space-y-2.5">
+                <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                  <span className="font-bold text-slate-500">Hatırlama Yönü / İpucu:</span>
+                  {(
+                    [
+                      ['none', '1. İpucusuz (Grup → İlaçlar)'],
+                      ['story', '2. Hikâye → İlaçlar'],
+                      ['visual', '3. Görsel Sembol → İlaçlar'],
+                    ] as [GroupCueMode, string][]
+                  ).map(([m, label]) => (
+                    <button
+                      key={m}
+                      type="button"
+                      onClick={() => setGroupCueMode(m)}
+                      className={`px-2.5 py-1 rounded-lg font-bold border transition-colors inline-flex items-center gap-1 ${
+                        groupCueMode === m
+                          ? m === 'none'
+                            ? 'bg-emerald-600 text-white border-emerald-600'
+                            : 'bg-amber-600 text-white border-amber-600'
+                          : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                      }`}
+                    >
+                      {m === 'visual' && <ImageIcon className="w-3.5 h-3.5" />}
+                      {label}
+                    </button>
+                  ))}
+                </div>
+
+                {groupCueMode === 'story' && (
+                  <div className="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs sm:text-sm text-amber-950 space-y-1">
+                    <div className="text-[11px] font-extrabold uppercase text-amber-800 flex items-center gap-1">
+                      <Sparkles className="w-3.5 h-3.5" />
+                      Hikâyeden Gerçek İlaç İsimlerini Çıkar:
+                    </div>
+                    <p className="font-bold">{selectedGroupObj.holisticMemory.shortStory}</p>
+                  </div>
+                )}
+
+                {groupCueMode === 'visual' && (
+                  <div className="rounded-xl overflow-hidden border border-slate-800 bg-slate-950 max-w-xl">
+                    <div className="aspect-video w-full">
+                      {selectedGroupObj.holisticMemory.illustrationPath ? (
+                        <img
+                          src={`${import.meta.env.BASE_URL}${selectedGroupObj.holisticMemory.illustrationPath}`}
+                          alt={selectedGroupObj.holisticMemory.illustrationAlt ?? selectedGroupObj.shortName}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <GroupVisualSvg groupId={selectedGroupObj.id} recallMode={true} />
+                      )}
+                    </div>
                   </div>
                 )}
               </div>
@@ -854,6 +1003,237 @@ export const RecallStudioView: React.FC<RecallStudioViewProps> = ({
                     Sonraki Gruba Geç →
                   </button>
                 </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* =================================================================== */}
+      {/* MODE 4: MECHANISM, UNIQUE EXCEPTIONS & COMPARATIVE RECALL (V1.2)    */}
+      {/* =================================================================== */}
+      {studioMode === 'mechanism-recall' && activeMechChallenge && (
+        <div className="space-y-4">
+          <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="text-xs font-bold uppercase text-slate-500">
+                Mekanizma &amp; Karşılaştırma Kategorisi ({filteredMechanismChallenges.length} Soru)
+              </div>
+              <div className="flex flex-wrap gap-1.5 text-xs">
+                {(
+                  [
+                    ['none', 'İpucusuz'],
+                    ['minimal', 'Az İpucu'],
+                    ['full', 'Tam İpucu'],
+                  ] as [CueLevel, string][]
+                ).map(([c, label]) => (
+                  <button
+                    key={c}
+                    type="button"
+                    onClick={() => setMechCue(c)}
+                    className={`px-2.5 py-1 rounded-lg font-bold border transition-colors ${
+                      mechCue === c
+                        ? c === 'none'
+                          ? 'bg-emerald-600 text-white border-emerald-600'
+                          : 'bg-amber-600 text-white border-amber-600'
+                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-1.5">
+              {(
+                [
+                  ['all', 'Tümü'],
+                  ['group-mechanism', 'Ortak Mekanizma'],
+                  ['drug-unique', 'İlaca Özgü Mekanizma'],
+                  ['mechanism-to-drug', 'Mekanizma → İlaçlar (Yaz)'],
+                  ['comparison', 'Karıştırılan Gruplar / İlaçlar'],
+                ] as [MechanismCategoryFilter, string][]
+              ).map(([cat, label]) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => {
+                    setMechCategory(cat);
+                    setMechIndex(0);
+                    setMechAttempt('');
+                    setMechChecked(false);
+                    setMechSelfGraded(null);
+                  }}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors ${
+                    mechCategory === cat
+                      ? 'bg-indigo-600 text-white border-indigo-600'
+                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">
+                {activeMechChallenge.category === 'group-mechanism'
+                  ? 'Grup → Ortak Mekanizma'
+                  : activeMechChallenge.category === 'drug-unique'
+                  ? 'İlaç → Kendine Özgü Mekanizma'
+                  : activeMechChallenge.category === 'mechanism-to-drug'
+                  ? `Mekanizma → İlaçlar (${activeMechChallenge.acceptedDrugIds?.length ?? 1} İlaç • Deterministik)`
+                  : 'Karşılaştırmalı Mekanizma Ayrımı'}
+              </span>
+              <span className="text-xs font-semibold text-slate-500">
+                Soru {(mechIndex % filteredMechanismChallenges.length) + 1} /{' '}
+                {filteredMechanismChallenges.length}
+                {userState.mechanismRecall?.[activeMechChallenge.id] && (
+                  <span className="ml-2 text-emerald-700">
+                    ({userState.mechanismRecall[activeMechChallenge.id].correctCount}/
+                    {userState.mechanismRecall[activeMechChallenge.id].attempts} doğru)
+                  </span>
+                )}
+              </span>
+            </div>
+
+            <h3 className="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">
+              {activeMechChallenge.prompt}
+            </h3>
+
+            {mechCue === 'minimal' && (
+              <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs sm:text-sm text-slate-700">
+                <strong className="text-slate-900">Minimal İpucu:</strong>{' '}
+                {activeMechChallenge.cueMinimal}
+              </div>
+            )}
+
+            {mechCue === 'full' && (
+              <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs sm:text-sm text-amber-950">
+                <strong className="text-amber-800">Tam İpucu:</strong>{' '}
+                {activeMechChallenge.cueFull}
+              </div>
+            )}
+
+            <textarea
+              value={mechAttempt}
+              onChange={(e) => setMechAttempt(e.target.value)}
+              disabled={mechChecked}
+              rows={3}
+              placeholder={
+                isMechDeterministicDrugQuestion
+                  ? 'İlaç adlarını virgül veya boşlukla yaz (çoklu cevap deterministik değerlendirilir)...'
+                  : 'Mekanizmayı, kanal/iyon akımını ve nedenini kendi cümlelerinle yaz...'
+              }
+              className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-base sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:opacity-75"
+            />
+
+            {!mechChecked ? (
+              <button
+                type="button"
+                onClick={handleCheckMechanism}
+                disabled={isMechDeterministicDrugQuestion && !mechAttempt.trim()}
+                className="w-full py-3 rounded-xl bg-slate-900 text-white font-bold text-sm hover:bg-slate-800 disabled:opacity-40 transition-colors"
+              >
+                {isMechDeterministicDrugQuestion
+                  ? 'Yazılan İlaçları Değerlendir'
+                  : 'Doğru Mekanizma Açıklamasını Göster'}
+              </button>
+            ) : (
+              <div className="space-y-4 border-t border-slate-200 pt-4">
+                {mechDrugEval && (
+                  <div
+                    className={`rounded-xl p-4 border ${
+                      mechDrugEval.isPerfect
+                        ? 'bg-emerald-50 border-emerald-200 text-emerald-950'
+                        : 'bg-amber-50 border-amber-200 text-amber-950'
+                    }`}
+                  >
+                    <div className="font-bold text-sm flex items-center gap-2">
+                      {mechDrugEval.isPerfect ? (
+                        <>
+                          <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+                          Tam İsabet! Tüm ilgili ilaçları (%100) eksiksiz buldun!
+                        </>
+                      ) : (
+                        <>
+                          <AlertTriangle className="w-5 h-5 text-amber-600" />
+                          Kapsama: %{mechDrugEval.scorePct} • Doğru:{' '}
+                          {mechDrugEval.matchedExpected.length}/
+                          {activeMechChallenge.acceptedDrugIds?.length ?? 0} • Eksik:{' '}
+                          {mechDrugEval.missingExpected.length} • Yanlış/Fazla:{' '}
+                          {mechDrugEval.wrongKnownDrugs.length +
+                            mechDrugEval.unrecognizedTokens.length}
+                        </>
+                      )}
+                    </div>
+                    {mechDrugEval.missingExpected.length > 0 && (
+                      <div className="mt-2 flex flex-wrap gap-1.5 text-xs">
+                        <span className="font-bold">Eksik:</span>
+                        {mechDrugEval.missingExpected.map((d) => (
+                          <button
+                            key={d.id}
+                            type="button"
+                            onClick={() => onOpenDrug(d.id)}
+                            className="px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 font-bold hover:bg-amber-200"
+                          >
+                            + {d.name}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                    {mechDrugEval.wrongKnownDrugs.length > 0 && (
+                      <div className="mt-1.5 text-xs text-rose-800">
+                        <strong>Yanlış eklenenler:</strong>{' '}
+                        {mechDrugEval.wrongKnownDrugs.map((w) => w.drug.name).join(', ')}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                <div className="bg-indigo-50 border border-indigo-200 rounded-xl p-4 space-y-2">
+                  <div className="text-xs font-extrabold uppercase text-indigo-800">
+                    Doğru Bilimsel Yanıt
+                  </div>
+                  <p className="text-sm font-semibold text-indigo-950 leading-relaxed">
+                    {activeMechChallenge.modelAnswer}
+                  </p>
+                  <p className="text-xs text-slate-700 leading-relaxed bg-white border border-indigo-100 rounded-lg p-2.5">
+                    <strong>Neden Böyle?</strong> {activeMechChallenge.whyExplanation}
+                  </p>
+                </div>
+
+                {!isMechDeterministicDrugQuestion && mechSelfGraded === null ? (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button
+                      type="button"
+                      onClick={() => handleSelfGradeMechanism(false)}
+                      className="py-3 px-4 rounded-xl bg-rose-50 border border-rose-300 text-rose-800 font-bold text-sm hover:bg-rose-100 flex items-center justify-center gap-2"
+                    >
+                      <XCircle className="w-4 h-4" />
+                      Eksik / Tekrar Gerekli
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleSelfGradeMechanism(true)}
+                      className="py-3 px-4 rounded-xl bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-700 flex items-center justify-center gap-2"
+                    >
+                      <CheckCircle2 className="w-4 h-4" />
+                      Mekanizmayı Doğru Açıkladım
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handleNextMechanism}
+                    className="w-full py-3 rounded-xl bg-indigo-600 text-white font-bold text-sm hover:bg-indigo-700 transition-colors"
+                  >
+                    Sonraki Mekanizma Sorusuna Geç →
+                  </button>
+                )}
               </div>
             )}
           </div>

@@ -4,6 +4,7 @@ import { getActivePack } from './packRegistry';
 import { searchDrugs } from '../utils/search';
 import {
   createDefaultUserState,
+  CURRENT_SCHEMA_VERSION,
   evaluateReviewResult,
   getDrugProgress,
   getMasteryStats,
@@ -11,8 +12,10 @@ import {
   isDimensionLegacyPending,
   isDimensionMastered,
   migrateUserState,
+  recordMechanismRecallResult,
   recordReviewResult,
   updateCustomMnemonic,
+  updateGroupMemoryPreference,
   updateMemoryPreference,
   updateMemoryRating,
   updatePersonalNote,
@@ -505,5 +508,186 @@ describe('FarmakoHafıza – Deterministik Grup & Yan Etki Serbest Hatırlama E�
     const res2 = evaluateFreeRecallAnswer('Propafenon', ['propranolol'], pack.drugs);
     expect(res2.matchedExpected).toHaveLength(0);
     expect(res2.wrongKnownDrugs[0]?.drug.id).toBe('propafenone');
+  });
+});
+
+describe('FarmakoHafıza – V1.2 Bütünsel Grup Hikâyeleri, Fizyoloji Şablonları & Migration Testleri', () => {
+  const pack = getActivePack();
+  const DAY = 24 * 60 * 60 * 1000;
+  const DAY1 = new Date('2026-12-10T10:00:00Z').getTime();
+
+  it('7 grubun tamamı 21/21 ilacı kelime→ilaç eşleştirmesiyle eksiksiz kapsar ve doğru fizyoloji şablonunu kullanır', () => {
+    expect(pack.version).toBe('1.2.0');
+    expect(pack.scopeNote).toContain('21');
+
+    const expectedTemplates: Record<string, string> = {
+      IA: 'fast-response',
+      IB: 'fast-response',
+      IC: 'fast-response',
+      II: 'slow-response',
+      III: 'fast-response',
+      IV: 'slow-response',
+      NON_VW: 'mixed',
+    };
+
+    const mappedDrugIds = new Set<string>();
+    let illustrationCount = 0;
+
+    for (const group of pack.groups) {
+      const groupDrugIds = pack.drugs
+        .filter((d) => d.groupId === group.id)
+        .map((d) => d.id)
+        .sort();
+      const wordMappedIds = group.holisticMemory.wordMappings
+        .map((w) => w.drugId)
+        .sort();
+
+      expect(wordMappedIds).toEqual(groupDrugIds);
+      expect(group.holisticMemory.groupAnchor.length).toBeGreaterThan(10);
+      expect(group.holisticMemory.shortStory.length).toBeGreaterThan(20);
+      expect(group.holisticMemory.confusionGuard.length).toBeGreaterThan(20);
+
+      for (const w of group.holisticMemory.wordMappings) {
+        mappedDrugIds.add(w.drugId);
+        expect(w.storyPhrase.length).toBeGreaterThan(2);
+        expect(w.phoneticBridge.length).toBeGreaterThan(3);
+        expect(w.uniqueMechanismCue.length).toBeGreaterThan(15);
+        expect(w.signatureSideEffect.length).toBeGreaterThan(10);
+      }
+
+      // Physiological template accuracy (Ventricular Fast vs Nodal Slow NEVER mixed!)
+      expect(group.mechanismMemory.physiologyTemplate).toBe(expectedTemplates[group.id]);
+      expect(group.mechanismMemory.metaphorStory.length).toBeGreaterThan(20);
+      expect(group.mechanismMemory.nonEcgDisclaimer.length).toBeGreaterThan(15);
+
+      if (group.holisticMemory.illustrationPath) {
+        illustrationCount += 1;
+        expect(group.holisticMemory.illustrationPath).toMatch(/^illustrations\/group-[a-z-]+\.webp$/);
+        expect(group.holisticMemory.illustrationSymbols?.length ?? 0).toBeGreaterThanOrEqual(3);
+      }
+    }
+
+    expect(mappedDrugIds.size).toBe(21);
+    expect(illustrationCount).toBe(3); // IA, III, NON_VW high-impact WebP scenes
+  });
+
+  it('5 karşılaştırmalı mekanizma haritası ve 14 mekanizma hatırlama sorusu tutarlı ve çoklu deterministik eşleşmeye uygundur', () => {
+    expect(pack.groupComparisons.map((c) => c.id)).toEqual([
+      'gcomp-ia-ib-ic',
+      'gcomp-ii-vs-iv',
+      'gcomp-i-vs-iii',
+      'gcomp-amio-drone-sot',
+      'gcomp-ibu-vs-dof',
+    ]);
+
+    expect(pack.mechanismChallenges.length).toBeGreaterThanOrEqual(14);
+    const validDrugIds = new Set(pack.drugs.map((d) => d.id));
+    for (const ch of pack.mechanismChallenges) {
+      expect(ch.prompt.length).toBeGreaterThan(15);
+      expect(ch.modelAnswer.length).toBeGreaterThan(5);
+      expect(ch.whyExplanation.length).toBeGreaterThan(15);
+      for (const did of ch.acceptedDrugIds ?? []) {
+        expect(validDrugIds.has(did)).toBe(true);
+      }
+    }
+
+    const betaHidden = pack.mechanismChallenges.find((c) => c.id === 'mech-q-beta-hidden')!;
+    const evalRes = evaluateFreeRecallAnswer(
+      'Propafenon, Sotalol, Amiodaron, Dronedaron',
+      betaHidden.acceptedDrugIds!,
+      pack.drugs
+    );
+    expect(evalRes.isPerfect).toBe(true);
+  });
+
+  it('yerel arama V1.2 toplu hikâye kelimelerinden doğru ilaçları bulur', () => {
+    expect(searchDrugs('kahin', pack.drugs, pack.groups).map((r) => r.drug.id)).toContain('procainamide');
+    expect(searchDrugs('sota', pack.drugs, pack.groups).map((r) => r.drug.id)).toContain('sotalol');
+    expect(searchDrugs('fethi', pack.drugs, pack.groups).map((r) => r.drug.id)).toContain('dofetilide');
+    expect(searchDrugs('amiral', pack.drugs, pack.groups).map((r) => r.drug.id)).toContain('amiodarone');
+    expect(searchDrugs('felek', pack.drugs, pack.groups).map((r) => r.drug.id)).toContain('flecainide');
+    expect(searchDrugs('prangali', pack.drugs, pack.groups).map((r) => r.drug.id)).toContain('propranolol');
+  });
+
+  it('V1.1.1 (schemaVersion 2) -> V1.2 (schemaVersion 3) migration kanıtlanmış ustalığı ve tüm kullanıcı verilerini sıfırlamadan korur', () => {
+    const v111State = {
+      schemaVersion: 2,
+      progress: {
+        quinidine: {
+          group: {
+            level: 4,
+            correctCount: 6,
+            wrongCount: 0,
+            nextReviewAt: DAY1 + 7 * DAY,
+            lastReviewedAt: DAY1,
+            lastLevelUpDay: '2026-12-10',
+            uncuedSuccessDays: ['2026-12-01', '2026-12-02', '2026-12-04', '2026-12-10'],
+            uncuedMasteryVerified: true,
+            legacyLevel: null,
+          },
+          mechanism: {
+            level: 5,
+            correctCount: 9,
+            wrongCount: 1,
+            nextReviewAt: DAY1 + 14 * DAY,
+            lastReviewedAt: DAY1,
+            lastLevelUpDay: '2026-12-10',
+            uncuedSuccessDays: ['2026-12-01', '2026-12-02', '2026-12-04', '2026-12-08', '2026-12-10'],
+            uncuedMasteryVerified: true,
+            legacyLevel: null,
+          },
+          sideEffect: {
+            level: 1,
+            correctCount: 1,
+            wrongCount: 0,
+            nextReviewAt: DAY1 + 4 * 3600 * 1000,
+            lastReviewedAt: DAY1,
+            lastLevelUpDay: '2026-12-10',
+            uncuedSuccessDays: [],
+            uncuedMasteryVerified: false,
+            legacyLevel: null,
+          },
+        },
+      },
+      notes: { quinidine: 'Brugada Ito blokajı!' },
+      ratings: { quinidine: 'helpful' as const },
+      customMnemonics: { quinidine: 'Özel kınakına kodum' },
+      memoryPreference: { quinidine: 'custom' as const },
+      groupRecall: {
+        IA: { attempts: 3, perfectCount: 2, lastScorePct: 100, lastAttemptAt: DAY1 },
+      },
+      mistakes: [{ drugId: 'sotalol', dimension: 'sideEffect' as const, timestamp: DAY1 }],
+    };
+
+    const migrated = migrateUserState(v111State, DAY1 + 1000);
+    expect(migrated.schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
+
+    // Verified V1.1.1 levels MUST NOT be demoted or treated as V1.0 legacy!
+    const qProg = getDrugProgress(migrated, 'quinidine');
+    expect(qProg.group.level).toBe(4);
+    expect(isDimensionMastered(qProg.group)).toBe(true);
+    expect(isDimensionLegacyPending(qProg.group)).toBe(false);
+    expect(qProg.mechanism.level).toBe(5);
+    expect(isDimensionMastered(qProg.mechanism)).toBe(true);
+
+    // Existing notes, ratings, custom mnemonics, preferences, groupRecall, mistakes preserved
+    expect(migrated.notes.quinidine).toBe('Brugada Ito blokajı!');
+    expect(migrated.ratings.quinidine).toBe('helpful');
+    expect(migrated.customMnemonics?.quinidine).toBe('Özel kınakına kodum');
+    expect(migrated.memoryPreference?.quinidine).toBe('custom');
+    expect(migrated.groupRecall?.IA?.perfectCount).toBe(2);
+    expect(migrated.mistakes).toHaveLength(1);
+
+    // New V1.2 fields safely initialized empty (never falsely mastered!)
+    expect(migrated.mechanismRecall).toEqual({});
+    expect(migrated.groupMemoryPreference).toEqual({});
+
+    // New V1.2 helpers persist across JSON serialization
+    let updated = updateGroupMemoryPreference(migrated, 'IA', 'alternative');
+    updated = recordMechanismRecallResult(updated, 'mech-q-ia', true, DAY1 + 5000);
+    const roundTripped = migrateUserState(JSON.parse(JSON.stringify(updated)), DAY1 + 6000);
+    expect(roundTripped.groupMemoryPreference?.IA).toBe('alternative');
+    expect(roundTripped.mechanismRecall?.['mech-q-ia']?.correctCount).toBe(1);
+    expect(roundTripped.mechanismRecall?.['mech-q-ia']?.attempts).toBe(1);
   });
 });

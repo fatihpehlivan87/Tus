@@ -32,17 +32,20 @@ import {
   isDimensionMastered,
   loadUserState,
   recordGroupRecallResult,
+  recordMechanismRecallResult,
   ReviewOutcomeMeta,
   saveUserState,
   updateCustomMnemonic,
+  updateGroupMemoryPreference,
   updateMemoryPreference,
   updateMemoryRating,
   updatePersonalNote,
 } from './utils/storage';
 import { VisualScenesView } from './components/VisualScenesView';
 import { CompareView } from './components/CompareView';
-import { RecallStudioView } from './components/RecallStudioView';
+import { RecallStudioView, StudioMode } from './components/RecallStudioView';
 import { DrugDetailModal } from './components/DrugDetailModal';
+import { HolisticGroupCard } from './components/HolisticGroupCard';
 
 type TabId = 'learn' | 'visuals' | 'compare' | 'recall';
 
@@ -72,8 +75,11 @@ export function App() {
   const [query, setQuery] = useState('');
   const [groupFilter, setGroupFilter] = useState<GroupId | 'ALL'>('ALL');
   const [selectedDrugId, setSelectedDrugId] = useState<string | null>(null);
+  const [recallLaunchMode, setRecallLaunchMode] = useState<StudioMode | undefined>(undefined);
+  const [recallLaunchGroupId, setRecallLaunchGroupId] = useState<GroupId | undefined>(undefined);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
+  const groupCardRef = useRef<HTMLDivElement>(null);
   const [userState, setUserState] = useState<UserState>(() => loadUserState());
   const [darkMode, setDarkMode] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
@@ -139,6 +145,43 @@ export function App() {
     setUserState((prev) =>
       recordGroupRecallResult(prev, groupId, scorePct, isPerfect)
     );
+  };
+
+  const handleRecordMechanismRecall = (
+    challengeId: string,
+    isCorrect: boolean
+  ) => {
+    setUserState((prev) =>
+      recordMechanismRecallResult(prev, challengeId, isCorrect)
+    );
+  };
+
+  const handleGroupStoryPreferenceChange = (
+    groupId: GroupId,
+    choice: 'primary' | 'alternative'
+  ) => {
+    setUserState((prev) =>
+      updateGroupMemoryPreference(prev, groupId, choice)
+    );
+  };
+
+  const handleOpenGroup = (gid: GroupId) => {
+    setGroupFilter(gid);
+    setQuery('');
+    setTimeout(() => {
+      groupCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 50);
+  };
+
+  const handleJumpToGroupRecall = (gid: GroupId) => {
+    setRecallLaunchMode('group-free-recall');
+    setRecallLaunchGroupId(gid);
+    setActiveTab('recall');
+  };
+
+  const handleJumpToMechanismRecall = () => {
+    setRecallLaunchMode('mechanism-recall');
+    setActiveTab('recall');
   };
 
   const handleNoteChange = (drugId: string, note: string) => {
@@ -408,37 +451,91 @@ export function App() {
               </div>
             </div>
 
-            {/* Selected Group Memory Scene Card (Group First -> All Members Together!) */}
-            {selectedGroupObj && (
-              <div className="bg-indigo-50 border border-indigo-200 rounded-xl p-4 space-y-2.5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="text-base font-extrabold text-indigo-950">
-                    {selectedGroupObj.name}
-                  </h2>
-                  <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-white text-indigo-800 border border-indigo-200">
-                    {selectedGroupObj.ekgEffect}
-                  </span>
-                </div>
-                <p className="text-xs sm:text-sm text-indigo-900">{selectedGroupObj.coreRule}</p>
-                <div className="bg-white border border-indigo-200 rounded-lg p-3 space-y-1.5">
-                  <div className="text-xs font-bold text-indigo-800 flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-                    Grup Mikro-Sahnesi: {selectedGroupObj.groupMemoryScene.title}
-                  </div>
-                  <p className="text-xs sm:text-sm text-slate-800 leading-relaxed">
-                    {selectedGroupObj.groupMemoryScene.story}
-                  </p>
-                  <div className="flex flex-wrap gap-1.5 pt-1">
-                    {selectedGroupObj.groupMemoryScene.memberCues.map((cue, idx) => (
-                      <span
-                        key={idx}
-                        className="text-[11px] px-2 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-950 font-medium"
-                      >
-                        {cue}
+            {/* Holistic Group Hub: 7-Group Overview Strip (when ALL selected) OR Full 3-Layer Holistic Group Card */}
+            <div ref={groupCardRef} className="scroll-mt-28">
+              {selectedGroupObj ? (
+                <HolisticGroupCard
+                  group={selectedGroupObj}
+                  groupDrugs={pack.drugs.filter((d) => d.groupId === selectedGroupObj.id)}
+                  storyPreference={
+                    userState.groupMemoryPreference?.[selectedGroupObj.id] ?? 'primary'
+                  }
+                  onChangeStoryPreference={(choice) =>
+                    handleGroupStoryPreferenceChange(selectedGroupObj.id, choice)
+                  }
+                  onOpenDrug={(id) => setSelectedDrugId(id)}
+                  onStartGroupRecall={handleJumpToGroupRecall}
+                  onStartMechanismRecall={handleJumpToMechanismRecall}
+                />
+              ) : (
+                !query.trim() && (
+                  <section className="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <h2 className="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-1.5">
+                          <Sparkles className="w-4 h-4 text-amber-500" />
+                          Önce Grubu Topluca Öğren — 7 Bütünsel Grup Hikâyesi
+                        </h2>
+                        <p className="text-xs text-slate-600">
+                          Bir gruba tıkla: kısa toplu hikâye, kelime→ilaç eşleştirmesi, görsel hafıza kartı ve ortak mekanizma şeması doğrudan açılsın.
+                        </p>
+                      </div>
+                      <span className="text-[11px] font-semibold text-slate-500">
+                        7 Grup • {pack.drugs.length} Çekirdek TUS İlacı
                       </span>
-                    ))}
-                  </div>
-                </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                      {pack.groups.map((g) => {
+                        const memberCount = pack.drugs.filter((d) => d.groupId === g.id).length;
+                        return (
+                          <button
+                            key={g.id}
+                            type="button"
+                            onClick={() => handleOpenGroup(g.id)}
+                            className="text-left rounded-xl border border-slate-200 bg-slate-50 hover:border-indigo-400 hover:bg-indigo-50/40 p-3 space-y-1.5 transition-all flex flex-col justify-between"
+                          >
+                            <div className="space-y-1">
+                              <div className="flex items-center justify-between gap-2">
+                                <span
+                                  className={`px-2 py-0.5 rounded-md text-[11px] font-extrabold border ${
+                                    ACCENT_BADGE[g.accent] ?? ACCENT_BADGE.slate
+                                  }`}
+                                >
+                                  {g.shortName} ({memberCount} ilaç)
+                                </span>
+                                <span className="text-[11px] font-bold text-indigo-600">
+                                  Grubu Aç →
+                                </span>
+                              </div>
+                              <p className="text-xs font-bold text-slate-900 leading-snug">
+                                {g.holisticMemory.shortStory}
+                              </p>
+                            </div>
+                            <div className="text-[11px] text-slate-500 pt-1 border-t border-slate-200/70">
+                              <strong className="text-slate-700">EKG:</strong> {g.ekgEffect}
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </section>
+                )
+              )}
+            </div>
+
+            {selectedGroupObj && (
+              <div className="flex items-center justify-between gap-2 pt-1">
+                <h3 className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-600">
+                  {selectedGroupObj.shortName} İlaç Kartları ({searchResults.length} İlaç — Ayrıntı, Kişisel Not &amp; Kendi Kodun)
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setGroupFilter('ALL')}
+                  className="text-xs font-bold text-indigo-600 hover:underline"
+                >
+                  Tüm Gruplara Dön
+                </button>
               </div>
             )}
 
@@ -623,6 +720,7 @@ export function App() {
             groups={pack.groups}
             drugs={pack.drugs}
             comparisons={pack.comparisons}
+            groupComparisons={pack.groupComparisons}
             stems={pack.stems}
             onOpenDrug={(id) => setSelectedDrugId(id)}
           />
@@ -633,9 +731,13 @@ export function App() {
             drugs={pack.drugs}
             groups={pack.groups}
             sideEffectChallenges={pack.sideEffectChallenges}
+            mechanismChallenges={pack.mechanismChallenges}
             userState={userState}
+            initialMode={recallLaunchMode}
+            initialGroupId={recallLaunchGroupId}
             onRecordReview={handleRecordReview}
             onRecordGroupRecall={handleRecordGroupRecall}
+            onRecordMechanismRecall={handleRecordMechanismRecall}
             onOpenDrug={(id) => setSelectedDrugId(id)}
           />
         )}
@@ -644,12 +746,15 @@ export function App() {
       {/* Footer */}
       <footer className="border-t border-slate-200 bg-white mt-8">
         <div className="max-w-6xl mx-auto px-4 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-500">
-          <div className="flex items-start sm:items-center gap-1.5">
-            <Info className="w-4 h-4 text-slate-400 shrink-0 mt-0.5 sm:mt-0" />
-            <span>{pack.disclaimer}</span>
+          <div className="flex items-start gap-1.5">
+            <Info className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
+            <div className="space-y-0.5">
+              <div>{pack.disclaimer}</div>
+              <div className="text-[11px] text-slate-400">{pack.scopeNote}</div>
+            </div>
           </div>
           <div className="text-[11px] text-slate-400 shrink-0">
-            %100 Yerel & Çevrimdışı Hazır • V{pack.version}
+            %100 Yerel &amp; Çevrimdışı Hazır • V{pack.version}
           </div>
         </div>
       </footer>
