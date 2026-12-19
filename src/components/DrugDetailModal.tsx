@@ -73,7 +73,7 @@ export const DrugDetailModal: React.FC<DrugDetailModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
+      className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"
       onClick={onClose}
     >
       <div
@@ -315,7 +315,7 @@ export const DrugDetailModal: React.FC<DrugDetailModalProps> = ({
               onChange={(e) => onChangeNote(e.target.value)}
               rows={2}
               placeholder="Kendi kısayolunu, klinik anını veya TUS deneme notunu buraya yaz..."
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>
 

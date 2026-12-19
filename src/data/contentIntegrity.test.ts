@@ -69,6 +69,17 @@ describe('FarmakoHafıza – Antiaritmikler V1.0 İçerik ve Mantık Doğrulamas
     expect(tdp.acceptedDrugIds).toContain('sotalol');
     expect(tdp.acceptedDrugIds).toContain('quinidine');
     expect(tdp.acceptedDrugIds).not.toContain('amiodarone');
+
+    const wpw = pack.sideEffectChallenges.find((c) => c.id === 'se-wpw-forbidden')!;
+    expect(wpw.isMultiAnswer).toBe(true);
+    expect(wpw.acceptedDrugIds).toEqual(
+      expect.arrayContaining(['verapamil', 'diltiazem', 'digoxin', 'adenosine'])
+    );
+
+    // Sınıf II & IV görsel sahne ve karşılaştırma kapsamı
+    expect(pack.visualScenes.some((s) => s.sceneKey === 'class-ii-iv-room')).toBe(true);
+    expect(pack.comparisons.some((c) => c.id === 'comp-ii-trio')).toBe(true);
+    expect(pack.comparisons.some((c) => c.id === 'comp-ii-vs-iv')).toBe(true);
   });
 
   it('deterministik yerel arama ilaç, hece, kök, mekanizma ve yan etkide doğru çalışır', () => {

@@ -348,10 +348,19 @@ const SceneBackdrop: React.FC<{
           strokeWidth="3.5"
           strokeDasharray="6 5"
         />
+        {/* Aligned ECG Strip at bottom for Dual-Coding AP -> ECG */}
+        <path
+          d="M 85 470 L 125 470 Q 135 456 145 470 L 160 470 L 166 476 L 176 446 L 185 480 L 194 470 L 450 470 Q 520 448 585 470 L 745 470"
+          fill="none"
+          stroke="#22c55e"
+          strokeWidth="2.5"
+          opacity="0.85"
+        />
         {!recallMode && (
           <>
             <text x="55" y="105" textAnchor="end" fill="#94a3b8" fontSize="12">+20mV</text>
             <text x="55" y="395" textAnchor="end" fill="#94a3b8" fontSize="12">-90mV</text>
+            <text x="55" y="474" textAnchor="end" fill="#4ade80" fontSize="11" fontWeight="700">EKG</text>
             <text x="160" y="72" textAnchor="middle" fill="#c4b5fd" fontSize="13" fontWeight="700">
               Faz 0 (QRS)
             </text>
@@ -364,6 +373,8 @@ const SceneBackdrop: React.FC<{
             <text x="680" y="425" textAnchor="middle" fill="#6ee7b7" fontSize="13" fontWeight="700">
               Faz 4 (SA/AV: Sınıf II)
             </text>
+            <text x="176" y="494" textAnchor="middle" fill="#4ade80" fontSize="11">QRS (IC↑↑)</text>
+            <text x="520" y="494" textAnchor="middle" fill="#fcd34d" fontSize="11">T / QT (IA & III↑)</text>
           </>
         )}
       </svg>
@@ -397,6 +408,48 @@ const SceneBackdrop: React.FC<{
             </text>
             <text x="657" y="95" textAnchor="middle" fill="#c4b5fd" fontSize="12">
               QRS↑↑↑ • Normal Kalp
+            </text>
+          </>
+        )}
+      </svg>
+    );
+  }
+
+  if (sceneKey === 'class-ii-iv-room') {
+    return (
+      <svg viewBox="0 0 800 500" className="w-full h-full">
+        <rect width="800" height="500" fill="#020617" />
+        {/* Left: Class II Beta Blockers */}
+        <rect x="25" y="35" width="320" height="430" rx="16" fill="#064e3b" stroke="#10b981" strokeWidth="2" />
+        {/* Right: Class IV Non-DHP CCBs */}
+        <rect x="455" y="35" width="320" height="430" rx="16" fill="#4c0519" stroke="#f43f5e" strokeWidth="2" />
+        {/* Center warning bridge: AV Block + WPW */}
+        <rect x="355" y="155" width="90" height="190" rx="12" fill="#1e293b" stroke="#f59e0b" strokeWidth="2" strokeDasharray="5 4" />
+        {!recallMode && (
+          <>
+            <text x="185" y="72" textAnchor="middle" fill="#a7f3d0" fontSize="16" fontWeight="800">
+              SINIF II • β-BLOKER (-olol)
+            </text>
+            <text x="185" y="95" textAnchor="middle" fill="#6ee7b7" fontSize="12">
+              SA Faz 4↓ • AV PR↑ • Post-MI Sağkalım
+            </text>
+            <text x="615" y="72" textAnchor="middle" fill="#fecdd3" fontSize="16" fontWeight="800">
+              SINIF IV • NON-DHP Ca²⁺
+            </text>
+            <text x="615" y="95" textAnchor="middle" fill="#fda4af" fontSize="12">
+              AV PR↑ • WPW & HFrEF Yasak!
+            </text>
+            <text x="400" y="210" textAnchor="middle" fill="#fde68a" fontSize="12" fontWeight="800">
+              BİRLİKTE
+            </text>
+            <text x="400" y="230" textAnchor="middle" fill="#fde68a" fontSize="12" fontWeight="800">
+              AĞIR
+            </text>
+            <text x="400" y="250" textAnchor="middle" fill="#fde68a" fontSize="12" fontWeight="800">
+              AV BLOK!
+            </text>
+            <text x="400" y="295" textAnchor="middle" fill="#94a3b8" fontSize="11">
+              PR↑ + Hız↓
             </text>
           </>
         )}

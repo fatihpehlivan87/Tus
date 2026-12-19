@@ -11,6 +11,8 @@ import {
   ThumbsDown,
   Info,
   X,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import { getActivePack, TOPIC_PACKS } from './data/packRegistry';
 import {
@@ -55,6 +57,15 @@ export function App() {
   const [groupFilter, setGroupFilter] = useState<GroupId | 'ALL'>('ALL');
   const [selectedDrugId, setSelectedDrugId] = useState<string | null>(null);
   const [userState, setUserState] = useState<UserState>(() => loadUserState());
+  const [darkMode, setDarkMode] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return window.localStorage.getItem('farmakohafiza_theme') === 'dark';
+  });
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', darkMode);
+    window.localStorage.setItem('farmakohafiza_theme', darkMode ? 'dark' : 'light');
+  }, [darkMode]);
 
   useEffect(() => {
     saveUserState(userState);
@@ -164,6 +175,15 @@ export function App() {
                   Yanlış: {stats.mistakeCount}
                 </button>
               )}
+              <button
+                type="button"
+                onClick={() => setDarkMode((prev) => !prev)}
+                className="p-1.5 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition-colors"
+                aria-label={darkMode ? 'Açık temaya geç' : 'Koyu temaya geç'}
+                title={darkMode ? 'Açık tema' : 'Koyu tema'}
+              >
+                {darkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
+              </button>
               {TOPIC_PACKS.length > 1 && (
                 <select
                   value={packId}
@@ -197,7 +217,7 @@ export function App() {
                 onClick={() => setActiveTab(id)}
                 className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap transition-colors ${
                   activeTab === id
-                    ? 'bg-indigo-600 text-white shadow-xs'
+                    ? 'bg-indigo-600 text-white shadow-sm'
                     : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                 }`}
               >
@@ -247,7 +267,7 @@ export function App() {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="İlaç, grup, hece (-olol, propa), mekanizma veya yan etki (lupus, tdp, kabızlık, ksantopsi) ara..."
-                  className="w-full pl-10 pr-9 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full pl-10 pr-9 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
                 {query && (
                   <button

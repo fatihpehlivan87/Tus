@@ -609,6 +609,7 @@
         "cue": "PRO-pranolol → 'Prototip (ilk klasik), β₁+β₂ ikisini de kapatan lipofilik -olol'",
         "explanation": "Prototip non-selektif β-blokerdir. β₂ blokajı nedeniyle astım/KOAH'ta bronkospazm yapar; yüksek lipofilitesiyle SSS'e geçer."
       },
+      "alternativeMemory": "PRO = Prototip, β₁+β₂ (kalp+akciğer) ikisini de kapatır → Astımda YASAK; tirotoksikozda T4→T3 dönüşümünü de frenler.",
       "palaceLocation": "İstasyon 2 — Çift pedallı (β₁+β₂) klasik gaz freni",
       "mechanisms": [
         "Non-selektif β₁ ve β₂ reseptör blokajı → ↓cAMP → SA Faz 4 eğimi azalır, AV iletim yavaşlar.",
@@ -666,6 +667,7 @@
         "cue": "M-etoprolol → 'Miyokard (1 kalp = β₁) seçici standart -olol'",
         "explanation": "Kalp 1 tane (β₁), akciğer 2 tane (β₂). Metoprolol düşük-orta dozlarda kalbe (β₁) seçicidir ve post-MI mortaliteyi azaltır."
       },
+      "alternativeMemory": "1 Kalp = β₁, 2 Akciğer = β₂. Metoprolol kalbe (β₁) odaklanır; stabil HFrEF'de (süksinat) ve post-MI'da sağkalımı artırır.",
       "palaceLocation": "İstasyon 2 — Tek pedallı (β₁ kalp seçici) standart fren",
       "mechanisms": [
         "Kardiyoselektif β₁-adrenerjik reseptör blokajı → ↓cAMP → SA düğüm Faz 4 baskılanır, AV iletim yavaşlar."
@@ -716,6 +718,7 @@
         "cue": "ES-molol → 'ESterazla ESinti gibi 9 dakikada kaybolur!'",
         "explanation": "'ES-' baş hecesi hem eritrosit ESterazlarıyla yıkılmasını hem de ESinti kadar kısa (t½ ~9 dk) IV etkisini doğrudan kodlar."
       },
+      "alternativeMemory": "Eritrosit esterazı → karaciğer veya böbrek yetmezliğinde bile birikmez; infüzyonu kapatınca etki dakikalar içinde geçer.",
       "palaceLocation": "İstasyon 2 — 9 dakikalık kum saati bağlı acil IV fren",
       "mechanisms": [
         "Ultra-kısa etkili, kardiyoselektif β₁-adrenerjik reseptör blokeri (SA Faz 4↓, AV iletim↓)."
@@ -1029,9 +1032,10 @@
         "meaning": "Gerçek WHO INN kökü: Fenilalkilamin yapılı non-dihidropiridin Ca2+ kanal blokeri."
       },
       "phoneticHook": {
-        "cue": "VERA-pamil → 'Kalbi en çok yavaşlatan ve en çok KABIZLIK yapan Ca2+ kilidi'",
+        "cue": "VERA-pamil → 'Ventrikülü/AV'yi en çok yavaşlatan ve en çok KABIZLIK yapan Ca2+ kilidi'",
         "explanation": "Non-dihidropiridinler içinde kalp seçiciliği en yüksek ajandır: güçlü AV blok + negatif inotropi + bağırsak düz kası blokajıyla şiddetli kabızlık."
       },
+      "alternativeMemory": "Verapamil = Kalp seçiciliği en yüksek Sınıf IV + şiddetli kabızlık + hiperprolaktinemi. Unutma: '-dipin'ler antiaritmik DEĞİLDİR!",
       "palaceLocation": "İstasyon 4 — AV geçidindeki ağır kalsiyum sürgüsü",
       "mechanisms": [
         "Kardiyak (SA ve AV düğüm) L-tipi Ca2+ kanallarını güçlü şekilde bloke eder (Nodal Faz 0 ve Faz 2↓)."
@@ -1086,6 +1090,7 @@
         "cue": "DİL-tiazem → 'Dengeli orta yol (Verapamil ile Nifedipin arası)'",
         "explanation": "Baş harfi 'D' = Dengeli. Hem kalpte (AV düğüm) hem damarda orta düzey etki gösterir; negatif inotropi ve kabızlık Verapamil'den daha hafiftir."
       },
+      "alternativeMemory": "Diltiazem = Kalp ve damar arasında dengeli orta yol; acil serviste akut AF hız kontrolünde IV olarak sık tercih edilir (WPW'de yasak!).",
       "palaceLocation": "İstasyon 4 — AV geçidindeki dengeli orta ayar vanası",
       "mechanisms": [
         "SA/AV düğüm ve damar düz kasındaki L-tipi Ca2+ kanallarını dengeli şekilde bloke eder."
@@ -1449,6 +1454,52 @@
       ]
     },
     {
+      "id": "comp-ii-trio",
+      "title": "Sınıf II Üçlüsü: Propranolol vs. Metoprolol vs. Esmolol",
+      "drugIds": ["propranolol", "metoprolol", "esmolol"],
+      "sharedTraits": "Hepsi '-olol' köklü Sınıf II β-blokerdir: SA düğüm Faz 4 eğimini azaltır, AV iletimi yavaşlatır (PR↑) ve sempatik taşikardiyi baskılar.",
+      "distinctions": [
+        {
+          "drugId": "propranolol",
+          "keyDifference": "Non-selektif (β₁+β₂) → astım/KOAH'ta KONTRENDİKE; yüksek lipofilik (SSS yan etkileri), tirotoksikozda T4→T3 dönüşümünü de inhibe eder.",
+          "memoryTag": "Prototip β₁+β₂ (Astımda yasak)"
+        },
+        {
+          "drugId": "metoprolol",
+          "keyDifference": "β₁-selektif (kalp seçici) standart ajan; post-MI ve stabil HFrEF'de (süksinat) mortaliteyi azaltır (yüksek dozda selektivite kaybolur).",
+          "memoryTag": "Miyokard (β₁) seçici standart"
+        },
+        {
+          "drugId": "esmolol",
+          "keyDifference": "Eritrosit esterazlarıyla yıkılan ultra-kısa etkili (t½ ~9 dk), SADECE IV β₁-selektif ajan (akut SVT / perioperatif kontrol).",
+          "memoryTag": "ESteraz + ESinti (9 dk IV)"
+        }
+      ]
+    },
+    {
+      "id": "comp-ii-vs-iv",
+      "title": "AV Düğüm Frenleri: Sınıf II (Metoprolol) vs. Sınıf IV (Verapamil/Diltiazem)",
+      "drugIds": ["metoprolol", "verapamil", "diltiazem"],
+      "sharedTraits": "Hepsi AV düğüm iletimini yavaşlatır (PR↑), AF/flutter hız kontrolü ve SVT'de kullanılır; birbirleriyle kombine edilirse ağır AV blok riski doğar!",
+      "distinctions": [
+        {
+          "drugId": "metoprolol",
+          "keyDifference": "SA/AV Faz 4'ü (β₁→cAMP) baskılar; post-MI ve stabil KKY'de mortaliteyi azaltır; yüksek dozda/non-selektiflerde bronkospazm ve hipoglisemi maskelemesi.",
+          "memoryTag": "β₁ Freni — Post-MI & stabil KKY'de ilk tercih"
+        },
+        {
+          "drugId": "verapamil",
+          "keyDifference": "Nodal L-tipi Ca2+ kanallarını bloke eder; astım/KOAH'ta güvenle kullanılabilir ama sistolik KKY (HFrEF) ve WPW'de KONTRENDİKE + şiddetli kabızlık.",
+          "memoryTag": "Ca²⁺ Kilidi — Astımda güvenli, KKY/WPW'de yasak"
+        },
+        {
+          "drugId": "diltiazem",
+          "keyDifference": "Nodal Ca2+ blokajı + dengeli damar etkisi; akut AF hız kontrolünde IV sık kullanılır, kabızlık Verapamil'den az ama KKY/WPW'de yine yasak.",
+          "memoryTag": "Dengeli Ca²⁺ — Akut IV AF hız kontrolü"
+        }
+      ]
+    },
+    {
       "id": "comp-iv-pair",
       "title": "Sınıf IV İkilisi: Verapamil vs. Diltiazem",
       "drugIds": ["verapamil", "diltiazem"],
@@ -1557,6 +1608,22 @@
       "acceptedDrugIds": ["verapamil"],
       "nuanceNote": "Diltiazem de hafif kabızlık yapabilir ancak şiddetli kabızlık Verapamil'in klasik TUS imzasıdır.",
       "isMultiAnswer": false
+    },
+    {
+      "id": "se-wpw-forbidden",
+      "sideEffect": "Pre-eksitasyonlu AF (WPW) hastasında VF tetikleme riski (KONTRENDİKE)",
+      "prompt": "WPW zeminindeki atriyal fibrilasyonda AV düğümü bloke ederek aksesuar yoldan hızlı geçişi (VF) tetikleyebilen ajanlar hangileridir?",
+      "acceptedDrugIds": ["verapamil", "diltiazem", "digoxin", "adenosine"],
+      "nuanceNote": "AV düğümü seçici baskılayan Sınıf IV (Verapamil, Diltiazem), Digoksin ve Adenozin WPW'li AF'de yasaktır! Bunun yerine aksesuar yolu da baskılayan Prokainamid (veya İbutilid) tercih edilir.",
+      "isMultiAnswer": true
+    },
+    {
+      "id": "se-hypoglycemia-mask",
+      "sideEffect": "Diyabetik hastada hipoglisemi belirtilerini (taşikardi/tremor) maskeleme",
+      "prompt": "β-adrenerjik blokaj nedeniyle hipoglisemiye bağlı taşikardi ve tremoru maskeleyebilen (ancak kolinerjik terlemeyi maskelemeyen) ajanlar hangileridir?",
+      "acceptedDrugIds": ["propranolol", "metoprolol", "esmolol", "sotalol"],
+      "nuanceNote": "Tüm Sınıf II β-blokerlere ek olarak, Sınıf III içinde yer alan Sotalol'ün de non-selektif β-bloker olduğu unutulmamalıdır! (Propafenon da hafif β-blokaj yapabilir.)",
+      "isMultiAnswer": true
     },
     {
       "id": "se-dtr-loss",
@@ -1772,9 +1839,73 @@
       ]
     },
     {
+      "id": "scene-class-ii-iv-room",
+      "sceneKey": "class-ii-iv-room",
+      "title": "4. Sınıf II & IV — SA/AV Düğüm Fren Odası",
+      "subtitle": "Beta-Blokerler vs. Non-DHP Kalsiyum Blokerleri",
+      "description": "SA ve AV düğümü yavaşlatan Sınıf II (β-blokerler) ile Sınıf IV (Verapamil/Diltiazem) ajanlarını yan yana karşılaştırın ve WPW / kombinasyon tuzaklarını görün.",
+      "hotspots": [
+        {
+          "id": "hs-c24-prop",
+          "label": "Çift Pedal (Propranolol — II)",
+          "shortTag": "Propranolol",
+          "x": 20,
+          "y": 30,
+          "drugId": "propranolol",
+          "recallQuestion": "Non-selektif (β₁+β₂) olduğu için astımda yasak olan ve tirotoksikozda T4→T3'ü de engelleyen '-olol' hangisidir?",
+          "memoryCue": "PRO-pranolol = Prototip çift pedal (β₁+β₂) → Astımda bronkospazm, yüksek lipofilite (kâbus).",
+          "pharmacologyNote": "SA Faz 4↓, AV PR↑; diyabetiklerde taşikardi/tremoru maskeler ama terlemeyi maskelemez."
+        },
+        {
+          "id": "hs-c24-meto",
+          "label": "Tek Kalp Pedalı (Metoprolol — II)",
+          "shortTag": "Metoprolol",
+          "x": 20,
+          "y": 55,
+          "drugId": "metoprolol",
+          "recallQuestion": "Miyokard (β₁) seçici olan ve post-MI / stabil HFrEF'de mortaliteyi azaltan standart '-olol' hangisidir?",
+          "memoryCue": "1 Kalp = β₁, 2 Akciğer = β₂ → Metoprolol kalbe seçici (yüksek dozda selektivite kaybolur).",
+          "pharmacologyNote": "AF/flutter hız kontrolü, SVT ve post-MI sağkalımında temel ajan."
+        },
+        {
+          "id": "hs-c24-esmo",
+          "label": "9 Dk Kum Saati (Esmolol — II)",
+          "shortTag": "Esmolol",
+          "x": 20,
+          "y": 80,
+          "drugId": "esmolol",
+          "recallQuestion": "Eritrosit esterazlarıyla yıkılan, t½ ~9 dk süren ve sadece IV verilen β₁-selektif ajan hangisidir?",
+          "memoryCue": "ES-molol = ESterazla ESinti gibi 9 dakikada kaybolur!",
+          "pharmacologyNote": "Karaciğer/böbrek yetmezliğinden bağımsız yıkılır; akut SVT ve perioperatif taşikardide titre edilir."
+        },
+        {
+          "id": "hs-c24-vera",
+          "label": "Ağır Ca²⁺ Kilidi (Verapamil — IV)",
+          "shortTag": "Verapamil",
+          "x": 76,
+          "y": 36,
+          "drugId": "verapamil",
+          "recallQuestion": "Kalp seçiciliği en yüksek olan, şiddetli kabızlık yapan ve WPW/HFrEF'de yasaklanan '-pamil' hangisidir?",
+          "memoryCue": "VERA-pamil = En güçlü AV/inotropi freni + şiddetli kabızlık + hiperprolaktinemi.",
+          "pharmacologyNote": "Non-DHP Ca²⁺ blokeri (PR↑). P-gp inhibisyonu ile Digoksin düzeyini artırır; '-dipin'ler antiaritmik değildir!"
+        },
+        {
+          "id": "hs-c24-dilt",
+          "label": "Dengeli Orta Vana (Diltiazem — IV)",
+          "shortTag": "Diltiazem",
+          "x": 76,
+          "y": 72,
+          "drugId": "diltiazem",
+          "recallQuestion": "Verapamil ile Nifedipin arasında dengeli orta yol olan ve acil AF'de IV sık kullanılan Sınıf IV hangisidir?",
+          "memoryCue": "DİL-tiazem = Dengeli orta yol (daha az kabızlık ve negatif inotropi, ama WPW ve HFrEF'de yine yasak!).",
+          "pharmacologyNote": "Hem IV hem oral yaygın kullanılır; β-blokerlerle kombinasyonda ağır AV blok riski taşır."
+        }
+      ]
+    },
+    {
       "id": "scene-class-iii-special",
       "sceneKey": "class-iii-special-room",
-      "title": "4. Sınıf III & Acil Özel Ajanlar Odası",
+      "title": "5. Sınıf III & Acil Özel Ajanlar Odası",
       "subtitle": "Amiodaron Vücut Haritası + Sotalol + 4 Acil Ajan",
       "description": "Sınıf III'ün çoklu mekanizmalı devleri ile sınıflandırma dışı 4 acil ajanı tek sahnede görsel olarak bağlayın.",
       "hotspots": [

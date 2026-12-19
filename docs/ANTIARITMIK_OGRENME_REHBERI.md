@@ -244,6 +244,8 @@ Kalbi 5 istasyonlu bir elektrik santrali olarak düşünün. Her istasyon, hem b
 | **İbutilid vs. Dofetilid** | Hepsi saf Sınıf III (`-tilid`, yüksek TdP) | **İbutilid** = **İV** (akut AF/flutter konversiyonu)<br>**Dofetilid** = **Oral** (devam tedavisi, renal atılım) |
 | **Amiodaron vs. Dronedaron** | Çoklu mekanizma (I–IV), `-aron` | **Amiodaron** = İyotlu (tiroid/akciğer toksisitesi, uzun t½, düşük TdP)<br>**Dronedaron** = İyotsuz (tiroid/akciğer az, ama NYHA III–IV KKY & kalıcı AF'de **kontrendike**) |
 | **Amiodaron vs. Sotalol** | Sınıf III + çoklu etki | **Amiodaron** = 4 sınıf birden, organ toksisitesi yüksek, **TdP riski düşük**<br>**Sotalol** = Sınıf II + III, organ toksisitesi yok ama **TdP riski yüksek** |
+| **Propranolol vs. Metoprolol vs. Esmolol** | Hepsi Sınıf II (`-olol`, SA Faz 4↓, PR↑) | **Propranolol** = Non-selektif (β₁+β₂, astımda yasak, T4→T3↓)<br>**Metoprolol** = β₁-selektif (post-MI & stabil HFrEF sağkalım)<br>**Esmolol** = Eritrosit esterazı ile t½ ~9 dk, sadece **IV** |
+| **Sınıf II vs. Sınıf IV (β-bloker vs. Non-DHP CCB)** | İkisi de AV düğümü yavaşlatır (PR↑); birlikte ağır AV blok! | **Sınıf II** = Post-MI & stabil KKY'de ilk tercih; astımda dikkat<br>**Sınıf IV** = Astımda güvenli; sistolik KKY (HFrEF) ve WPW'de **yasak** |
 | **Verapamil vs. Diltiazem** | Sınıf IV (AV blok, PR↑, WPW'de yasak) | **Verapamil** = Daha güçlü kalp baskısı + **şiddetli kabızlık**<br>**Diltiazem** = Kalp/damar arası dengeli orta yol |
 | **Adenozin vs. Atropin** | İkisi de sınıflandırma dışı, AV düğümü etkiler | **Adenozin** = **Taşikardi (PSVT)** için AV düğümü anlık **bloke eder**<br>**Atropin** = **Bradikardi** için vagusu kesip AV/SA düğümü **hızlandırır** |
 
@@ -256,6 +258,8 @@ Bir yan etki birden fazla ilaca ait olabilir. Sınavda tek ilaca kilitlenmeyin:
 - **Antikolinerjik Yan Etkiler:** *Disopiramid* (en güçlü IA), *Kinidin* (orta), *Atropin* (prototip antimuskarinik).
 - **Bronkospazm Riski:** *Propranolol* (non-selektif β), *Sotalol* (β-blokaj), *Propafenon* (hafif β-blokaj), *Adenozin* (A₁/mast hücresi aracılı).
 - **Digoksin Düzeyini Artıranlar (P-gp İnhibisyonu):** *Kinidin, Amiodaron, Verapamil, Dronedaron*.
+- **Pre-eksitasyonlu AF (WPW) — VF Riski (Kontrendike):** *Verapamil, Diltiazem, Digoksin, Adenozin* (AV düğümü bloke edip aksesuar yoldan hızlı geçişi tetiklerler; yerine *Prokainamid* veya *İbutilid* tercih edilir!).
+- **Hipoglisemi Belirtilerini (Taşikardi/Tremor) Maskeleyenler:** *Propranolol, Metoprolol, Esmolol* ve Sınıf III içindeki *Sotalol* (terleme korunur!).
 - **Negatif İnotropi (Sistolik KKY'de Dikkat/Kontrendike):** *Disopiramid* (en güçlü IA), *Verapamil* / *Diltiazem* (Sınıf IV), *Flekainid* / *Propafenon* (IC — yapısal kalpte yasak), *Dronedaron* (dekompanse KKY'de yasak).
 - **Tekil / Ayırt Edici İmza Yan Etkiler:**
   - Çinkonizm → **Kinidin**

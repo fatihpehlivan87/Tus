@@ -1,0 +1,25 @@
+{
+  "name": "FarmakoHafıza – TUS Antiaritmikler",
+  "short_name": "FarmakoHafıza",
+  "description": "TUS farmakoloji için hafıza sarayı, kök ayrımı, aktif hatırlama ve aralıklı tekrar.",
+  "start_url": "/tus/",
+  "scope": "/tus/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#4f46e5",
+  "lang": "tr",
+  "icons": [
+    {
+      "src": "/tus/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/tus/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

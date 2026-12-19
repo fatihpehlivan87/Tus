@@ -103,7 +103,12 @@ export interface SceneHotspot {
 
 export interface VisualScene {
   id: string;
-  sceneKey: 'station-map' | 'action-potential' | 'class-i-room' | 'class-iii-special-room';
+  sceneKey:
+    | 'station-map'
+    | 'action-potential'
+    | 'class-i-room'
+    | 'class-ii-iv-room'
+    | 'class-iii-special-room';
   title: string;
   subtitle: string;
   description: string;
