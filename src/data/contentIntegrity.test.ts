@@ -158,6 +158,59 @@ describe('FarmakoHafıza – Antiaritmikler V1.1 Tıbbi Doğruluk & İçerik Reg
     );
     expect(searchDrugs('penisilin', pack.drugs, pack.groups)).toHaveLength(0);
   });
+
+  it('yerel arama Arap/Roma rakamlı sınıf ifadelerini, boşluklu yazımları ve Türkçe çoğul eklerini doğru çözer', () => {
+    const iaIds = ['disopyramide', 'procainamide', 'quinidine'];
+    const ibIds = ['lidocaine', 'mexiletine'];
+    const icIds = ['flecainide', 'propafenone'];
+    const classIIIds = ['esmolol', 'metoprolol', 'propranolol'];
+    const classIVIds = ['diltiazem', 'verapamil'];
+
+    expect(
+      searchDrugs('Sinif 1 a antiaritmikler', pack.drugs, pack.groups).map((r) => r.drug.id).sort()
+    ).toEqual(iaIds);
+    expect(
+      searchDrugs('Sınıf 1a', pack.drugs, pack.groups).map((r) => r.drug.id).sort()
+    ).toEqual(iaIds);
+    expect(
+      searchDrugs('class 1 a', pack.drugs, pack.groups).map((r) => r.drug.id).sort()
+    ).toEqual(iaIds);
+    expect(
+      searchDrugs('Sinif 1 b', pack.drugs, pack.groups).map((r) => r.drug.id).sort()
+    ).toEqual(ibIds);
+    expect(
+      searchDrugs('Sınıf 1c', pack.drugs, pack.groups).map((r) => r.drug.id).sort()
+    ).toEqual(icIds);
+    expect(
+      searchDrugs('Sınıf 1', pack.drugs, pack.groups).map((r) => r.drug.id).sort()
+    ).toEqual([...iaIds, ...ibIds, ...icIds].sort());
+    expect(
+      searchDrugs('Sınıf 2', pack.drugs, pack.groups).map((r) => r.drug.id).sort()
+    ).toEqual(classIIIds);
+    expect(
+      searchDrugs('Sınıf 4', pack.drugs, pack.groups).map((r) => r.drug.id).sort()
+    ).toEqual(classIVIds);
+    expect(
+      searchDrugs('sınıf dışı', pack.drugs, pack.groups).map((r) => r.drug.id).sort()
+    ).toEqual(['adenosine', 'atropine', 'digoxin', 'magnesium-sulfate']);
+    expect(
+      searchDrugs('Sinif 1 a lupus', pack.drugs, pack.groups).map((r) => r.drug.id)
+    ).toEqual(['procainamide']);
+    expect(searchDrugs('antiaritmikler', pack.drugs, pack.groups)).toHaveLength(21);
+    expect(
+      searchDrugs('kalsiyum kanal blokerleri', pack.drugs, pack.groups)
+        .slice(0, 2)
+        .map((r) => r.drug.id)
+        .sort()
+    ).toEqual(classIVIds);
+    expect(
+      searchDrugs('sodyum kanal blokerleri', pack.drugs, pack.groups).map((r) => r.drug.id)
+    ).toEqual(expect.arrayContaining([...iaIds, ...ibIds, ...icIds]));
+    expect(
+      searchDrugs('iv', pack.drugs, pack.groups).map((r) => r.drug.id)
+    ).toContain('lidocaine');
+    expect(searchDrugs('Sinif 1 a penisilin', pack.drugs, pack.groups)).toHaveLength(0);
+  });
 });
 
 describe('FarmakoHafıza – SRS, Dürüst Ustalık, Migration ve Kuyruk Regresyon Testleri', () => {
